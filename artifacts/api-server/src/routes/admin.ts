@@ -1,11 +1,49 @@
-import { Router, type IRouter } from "express";
+import { Router, type IRouter, type Request, type Response, type NextFunction } from "express";
 import { db, appointmentsTable, servicesTable } from "@workspace/db";
-import { eq, desc, count, sum } from "drizzle-orm";
+import { desc } from "drizzle-orm";
 import { GetAdminStatsResponse } from "@workspace/api-zod";
+import crypto from "crypto";
 
 const router: IRouter = Router();
 
-router.get("/admin/stats", async (_req, res): Promise<void> => {
+function getExpectedToken(): string | null {
+  const password = process.env.ADMIN_PASSWORD;
+  const secret = process.env.SESSION_SECRET ?? "fallback-secret";
+  if (!password) return null;
+  return crypto.createHmac("sha256", secret).update(password).digest("hex");
+}
+
+function requireAdminAuth(req: Request, res: Response, next: NextFunction): void {
+  const expectedToken = getExpectedToken();
+  if (!expectedToken) {
+    next();
+    return;
+  }
+  const auth = req.headers.authorization;
+  const token = auth?.startsWith("Bearer ") ? auth.slice(7) : null;
+  if (!token || token !== expectedToken) {
+    res.status(401).json({ error: "Unauthorized" });
+    return;
+  }
+  next();
+}
+
+router.post("/admin/login", (req: Request, res: Response): void => {
+  const { password } = req.body as { password?: string };
+  const adminPassword = process.env.ADMIN_PASSWORD;
+  if (!adminPassword) {
+    res.status(503).json({ error: "Admin password not configured. Set the ADMIN_PASSWORD secret." });
+    return;
+  }
+  if (!password || password !== adminPassword) {
+    res.status(401).json({ error: "Invalid password" });
+    return;
+  }
+  const token = getExpectedToken()!;
+  res.json({ token });
+});
+
+router.get("/admin/stats", requireAdminAuth, async (_req, res): Promise<void> => {
   const allAppointments = await db
     .select()
     .from(appointmentsTable)

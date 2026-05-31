@@ -1,20 +1,94 @@
 import { useState } from "react";
 import { useGetAdminStats, useListAppointments, useUpdateAppointment, getListAppointmentsQueryKey, getGetAdminStatsQueryKey } from "@workspace/api-client-react";
+import { setAuthTokenGetter } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { format } from "date-fns";
-import { Users, Calendar as CalendarIcon, CheckCircle, DollarSign, Clock } from "lucide-react";
+import { Users, Calendar as CalendarIcon, CheckCircle, DollarSign, Clock, Lock, LogOut } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { AppointmentUpdateStatus } from "@workspace/api-client-react";
 import { useLanguage } from "@/i18n/LanguageContext";
 
-export default function Admin() {
-  const { t } = useLanguage();
+const TOKEN_KEY = "prince_admin_token";
+
+function AdminLogin({ onLogin }: { onLogin: (token: string) => void }) {
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const { language } = useLanguage();
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setError("");
+    try {
+      const res = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
+      });
+      if (!res.ok) {
+        setError(language === "fr" ? "Mot de passe incorrect." : "Incorrect password.");
+        return;
+      }
+      const data = await res.json() as { token: string };
+      localStorage.setItem(TOKEN_KEY, data.token);
+      onLogin(data.token);
+    } catch {
+      setError(language === "fr" ? "Erreur de connexion." : "Connection error.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
+      <Card className="w-full max-w-sm shadow-lg">
+        <CardContent className="p-8">
+          <div className="flex flex-col items-center mb-8">
+            <img src="/logo.jpeg" alt="Prince" className="h-20 w-auto object-contain mb-4" />
+            <h1 className="text-2xl font-serif font-bold text-foreground">
+              {language === "fr" ? "Accès administrateur" : "Admin Access"}
+            </h1>
+            <p className="text-sm text-muted-foreground mt-1">
+              {language === "fr" ? "Réservé au personnel autorisé" : "Authorized personnel only"}
+            </p>
+          </div>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="relative">
+              <Lock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                type="password"
+                placeholder={language === "fr" ? "Mot de passe" : "Password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="pl-9"
+                autoFocus
+              />
+            </div>
+            {error && <p className="text-sm text-destructive font-medium">{error}</p>}
+            <Button type="submit" className="w-full" disabled={loading || !password}>
+              {loading
+                ? (language === "fr" ? "Connexion..." : "Signing in...")
+                : (language === "fr" ? "Se connecter" : "Sign In")}
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function AdminDashboard({ token, onLogout }: { token: string; onLogout: () => void }) {
+  setAuthTokenGetter(() => token);
+
+  const { t, language } = useLanguage();
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const { data: stats } = useGetAdminStats();
   const { data: appointments } = useListAppointments(statusFilter !== "all" ? { status: statusFilter } : undefined);
@@ -48,7 +122,13 @@ export default function Admin() {
   return (
     <div className="py-10 bg-gray-50 min-h-screen">
       <div className="container mx-auto px-4 md:px-6">
-        <h1 className="text-3xl font-serif font-bold text-foreground mb-8">{t.admin.title}</h1>
+        <div className="flex items-center justify-between mb-8">
+          <h1 className="text-3xl font-serif font-bold text-foreground">{t.admin.title}</h1>
+          <Button variant="outline" size="sm" onClick={onLogout} className="flex items-center gap-2 text-muted-foreground">
+            <LogOut size={16} />
+            {language === "fr" ? "Déconnexion" : "Sign Out"}
+          </Button>
+        </div>
 
         {/* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
@@ -167,4 +247,24 @@ export default function Admin() {
       </div>
     </div>
   );
+}
+
+export default function Admin() {
+  const [token, setToken] = useState<string | null>(() => localStorage.getItem(TOKEN_KEY));
+
+  const handleLogin = (newToken: string) => {
+    setToken(newToken);
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem(TOKEN_KEY);
+    setAuthTokenGetter(null);
+    setToken(null);
+  };
+
+  if (!token) {
+    return <AdminLogin onLogin={handleLogin} />;
+  }
+
+  return <AdminDashboard token={token} onLogout={handleLogout} />;
 }
