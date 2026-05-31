@@ -33,8 +33,8 @@ export function Layout({ children }: { children: ReactNode }) {
     <div className="min-h-[100dvh] flex flex-col bg-background text-foreground">
       <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container mx-auto px-4 md:px-6 h-20 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2">
-            <span className="font-serif text-2xl font-bold text-primary">StudyPath Canada</span>
+          <Link href="/" className="flex items-center gap-3">
+            <img src="/logo.jpeg" alt="Prince Conseiller en Immigration" className="h-14 w-auto object-contain" />
           </Link>
           <nav className="hidden md:flex gap-8 items-center font-medium">
             <Link href="/" className="hover:text-primary transition-colors">{t.nav.home}</Link>
@@ -58,7 +58,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <footer className="bg-secondary text-secondary-foreground py-12 md:py-16">
         <div className="container mx-auto px-4 md:px-6 grid grid-cols-1 md:grid-cols-3 gap-10">
           <div>
-            <span className="font-serif text-2xl font-bold text-primary block mb-4">StudyPath Canada</span>
+            <img src="/logo.jpeg" alt="Prince Conseiller en Immigration" className="h-20 w-auto object-contain mb-4 brightness-0 invert" />
             <p className="text-secondary-foreground/80 max-w-sm mb-6">
               {t.footer.tagline}
             </p>
@@ -84,7 +84,7 @@ export function Layout({ children }: { children: ReactNode }) {
           </div>
         </div>
         <div className="container mx-auto px-4 md:px-6 mt-12 pt-8 border-t border-secondary-foreground/10 text-center text-secondary-foreground/60 text-sm">
-          &copy; {new Date().getFullYear()} StudyPath Canada. {t.footer.allRightsReserved}
+          &copy; {new Date().getFullYear()} Prince Conseiller en Immigration. {t.footer.allRightsReserved}
         </div>
       </footer>
     </div>

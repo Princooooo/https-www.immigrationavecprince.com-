@@ -79,7 +79,7 @@
   
   --border: 216 20% 90%;
   --input: 216 20% 90%;
-  --ring: 46 65% 52%;
+  --ring: 352 84% 42%;
 
   --card: 0 0% 100%;
   --card-foreground: 216 60% 10%;
@@ -88,17 +88,17 @@
   --sidebar: 216 60% 10%;
   --sidebar-foreground: 0 0% 100%;
   --sidebar-border: 217 64% 14%;
-  --sidebar-primary: 46 65% 52%;
+  --sidebar-primary: 352 84% 42%;
   --sidebar-primary-foreground: 0 0% 100%;
   --sidebar-accent: 217 64% 14%;
   --sidebar-accent-foreground: 0 0% 100%;
-  --sidebar-ring: 46 65% 52%;
+  --sidebar-ring: 352 84% 42%;
 
   --popover: 0 0% 100%;
   --popover-foreground: 216 60% 10%;
   --popover-border: 216 20% 90%;
 
-  --primary: 46 65% 52%;
+  --primary: 352 84% 42%;
   --primary-foreground: 0 0% 100%;
 
   --secondary: 216 60% 10%;
@@ -107,13 +107,13 @@
   --muted: 216 20% 96%;
   --muted-foreground: 216 20% 40%;
 
-  --accent: 46 65% 52%;
+  --accent: 352 84% 42%;
   --accent-foreground: 0 0% 100%;
 
   --destructive: 0 84% 60%;
   --destructive-foreground: 0 0% 100%;
 
-  --chart-1: 46 65% 52%;
+  --chart-1: 352 84% 42%;
   --chart-2: 216 60% 10%;
   --chart-3: 217 64% 14%;
   --chart-4: 44 86% 60%;
@@ -131,7 +131,7 @@
   
   --border: 217 64% 14%;
   --input: 217 64% 14%;
-  --ring: 46 65% 52%;
+  --ring: 352 84% 42%;
 
   --card: 217 64% 14%;
   --card-foreground: 0 0% 100%;
@@ -140,17 +140,17 @@
   --sidebar: 216 60% 10%;
   --sidebar-foreground: 0 0% 100%;
   --sidebar-border: 217 64% 14%;
-  --sidebar-primary: 46 65% 52%;
+  --sidebar-primary: 352 84% 42%;
   --sidebar-primary-foreground: 0 0% 100%;
   --sidebar-accent: 217 64% 14%;
   --sidebar-accent-foreground: 0 0% 100%;
-  --sidebar-ring: 46 65% 52%;
+  --sidebar-ring: 352 84% 42%;
 
   --popover: 216 60% 10%;
   --popover-foreground: 0 0% 100%;
   --popover-border: 217 64% 14%;
 
-  --primary: 46 65% 52%;
+  --primary: 352 84% 42%;
   --primary-foreground: 0 0% 100%;
 
   --secondary: 217 64% 14%;
@@ -159,7 +159,7 @@
   --muted: 217 64% 14%;
   --muted-foreground: 216 20% 70%;
 
-  --accent: 46 65% 52%;
+  --accent: 352 84% 42%;
   --accent-foreground: 0 0% 100%;
 
   --destructive: 0 84% 60%;

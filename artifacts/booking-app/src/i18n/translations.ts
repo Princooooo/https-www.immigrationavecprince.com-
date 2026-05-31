@@ -123,8 +123,8 @@ export const translations = {
       allRightsReserved: "All rights reserved.",
     },
     home: {
-      heroTitle: "Your Canadian Study Journey Starts Here",
-      heroSubtitle: "Expert guidance on study permits, CAQ, and college admissions. We turn complex immigration processes into a clear, stress-free path to Canada.",
+      heroTitle: "Your Future, Our Priority.",
+      heroSubtitle: "Expert immigration consulting for study permits, CAQ, and college admissions in Canada. Clear guidance, personal attention, real results.",
       heroBook: "Book a Consultation",
       heroServices: "View Services",
       tiktokTitle: "Join 50,000+ students on TikTok",
@@ -253,8 +253,8 @@ export const translations = {
       allRightsReserved: "Tous droits réservés.",
     },
     home: {
-      heroTitle: "Votre voyage d'études au Canada commence ici",
-      heroSubtitle: "Conseils d'experts sur les permis d'études, la CAQ et les admissions universitaires. Nous simplifions les processus d'immigration pour un chemin clair et sans stress vers le Canada.",
+      heroTitle: "Votre avenir, notre priorité.",
+      heroSubtitle: "Conseiller en immigration au Canada — permis d'études, CAQ et admissions universitaires. Un accompagnement personnalisé pour un parcours clair et réussi.",
       heroBook: "Prendre un rendez-vous",
       heroServices: "Voir les services",
       tiktokTitle: "Rejoignez plus de 50 000 étudiants sur TikTok",
