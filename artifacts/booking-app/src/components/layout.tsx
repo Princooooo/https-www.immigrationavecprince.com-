@@ -62,7 +62,7 @@ export function Layout({ children }: { children: ReactNode }) {
             <p className="text-secondary-foreground/80 max-w-sm mb-6">
               {t.footer.tagline}
             </p>
-            <a href="https://www.tiktok.com" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-primary hover:text-primary/80 transition-colors font-medium">
+            <a href="https://www.tiktok.com/@princ_oooooooooo" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-primary hover:text-primary/80 transition-colors font-medium">
               <SiTiktok size={20} />
               <span>{t.footer.followTikTok}</span>
             </a>

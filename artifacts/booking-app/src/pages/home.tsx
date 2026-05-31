@@ -99,7 +99,7 @@ export default function Home() {
             <h2 className="text-xl md:text-2xl font-serif font-bold text-foreground">{t.home.tiktokTitle}</h2>
             <p className="text-muted-foreground mt-1">{t.home.tiktokSubtitle}</p>
           </div>
-          <a href="https://www.tiktok.com" target="_blank" rel="noreferrer" className="md:ml-auto flex items-center gap-2 text-primary font-semibold hover:underline">
+          <a href="https://www.tiktok.com/@princ_oooooooooo" target="_blank" rel="noreferrer" className="md:ml-auto flex items-center gap-2 text-primary font-semibold hover:underline">
             {t.home.tiktokCTA} <ArrowRight size={18} />
           </a>
         </div>
