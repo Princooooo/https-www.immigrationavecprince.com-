@@ -39,7 +39,6 @@ export function Layout({ children }: { children: ReactNode }) {
           <nav className="hidden md:flex gap-8 items-center font-medium">
             <Link href="/" className="hover:text-primary transition-colors">{t.nav.home}</Link>
             <Link href="/services" className="hover:text-primary transition-colors">{t.nav.services}</Link>
-            <Link href="/admin" className="hover:text-primary transition-colors">{t.nav.admin}</Link>
           </nav>
           <div className="flex items-center gap-3">
             <LanguageToggle />
