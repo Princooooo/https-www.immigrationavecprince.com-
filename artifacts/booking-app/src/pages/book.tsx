@@ -12,17 +12,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
 import { Check, ChevronRight, Clock, ArrowLeft, CreditCard, Lock } from "lucide-react";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 const timeSlots = ["09:00 AM", "10:00 AM", "11:00 AM", "01:00 PM", "02:00 PM", "03:00 PM", "04:00 PM"];
 
-const clientSchema = z.object({
-  clientName: z.string().min(1, "Name is required"),
-  clientEmail: z.string().email("Invalid email"),
-  clientPhone: z.string().min(1, "Phone is required"),
-  notes: z.string().optional()
-});
-
 export default function Book() {
+  const { t } = useLanguage();
   const searchParams = new URLSearchParams(useSearch());
   const initialServiceId = searchParams.get("service") ? Number(searchParams.get("service")) : null;
   const wasCancelled = searchParams.get("cancelled") === "1";
@@ -37,6 +32,13 @@ export default function Book() {
   const createAppointment = useCreateAppointment();
   const createCheckoutSession = useCreateCheckoutSession();
   const { toast } = useToast();
+
+  const clientSchema = z.object({
+    clientName: z.string().min(1, t.book.validationName),
+    clientEmail: z.string().email(t.book.validationEmail),
+    clientPhone: z.string().min(1, t.book.validationPhone),
+    notes: z.string().optional(),
+  });
 
   const form = useForm<z.infer<typeof clientSchema>>({
     resolver: zodResolver(clientSchema),
@@ -72,16 +74,12 @@ export default function Book() {
             }
           },
           onError: () => {
-            toast({
-              title: "Payment Setup Failed",
-              description: "Your booking was created but we couldn't set up payment. Please contact us.",
-              variant: "destructive"
-            });
+            toast({ title: t.book.errorPaymentTitle, description: t.book.errorPaymentDesc, variant: "destructive" });
           }
         });
       },
       onError: () => {
-        toast({ title: "Booking Failed", description: "There was an error scheduling your appointment.", variant: "destructive" });
+        toast({ title: t.book.errorBookingTitle, description: t.book.errorBookingDesc, variant: "destructive" });
       }
     });
   };
@@ -99,7 +97,7 @@ export default function Book() {
 
         {wasCancelled && (
           <div className="mb-6 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl px-5 py-4 text-sm font-medium">
-            Your payment was cancelled. You can complete your booking below.
+            {t.book.cancelledNotice}
           </div>
         )}
 
@@ -118,9 +116,9 @@ export default function Book() {
             ))}
           </div>
           <div className="flex justify-between mt-3 text-sm font-medium text-muted-foreground">
-            <span className={step >= 1 ? 'text-foreground' : ''}>Service</span>
-            <span className={step >= 2 ? 'text-foreground' : ''}>Date & Time</span>
-            <span className={step >= 3 ? 'text-foreground' : ''}>Your Details</span>
+            <span className={step >= 1 ? 'text-foreground' : ''}>{t.book.stepService}</span>
+            <span className={step >= 2 ? 'text-foreground' : ''}>{t.book.stepDateTime}</span>
+            <span className={step >= 3 ? 'text-foreground' : ''}>{t.book.stepDetails}</span>
           </div>
         </div>
 
@@ -128,14 +126,14 @@ export default function Book() {
 
           {step > 1 && (
             <button onClick={() => setStep(step - 1)} className="mb-6 flex items-center gap-2 text-muted-foreground hover:text-foreground text-sm font-medium transition-colors">
-              <ArrowLeft size={16} /> Back
+              <ArrowLeft size={16} /> {t.book.back}
             </button>
           )}
 
           {/* Step 1: Select Service */}
           {step === 1 && (
             <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
-              <h2 className="text-2xl font-serif font-bold mb-6">Select a Service</h2>
+              <h2 className="text-2xl font-serif font-bold mb-6">{t.book.selectService}</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {services?.map((service) => (
                   <Card
@@ -147,7 +145,7 @@ export default function Book() {
                       <div className="flex justify-between items-start mb-2">
                         <h3 className="font-bold font-serif text-lg">{service.name}</h3>
                         <span className="font-bold text-primary">
-                          {Number(service.price) === 0 ? "Free" : `$${service.price} CAD`}
+                          {Number(service.price) === 0 ? t.book.free : `$${service.price} CAD`}
                         </span>
                       </div>
                       <div className="flex items-center gap-2 text-sm text-muted-foreground mb-3">
@@ -160,7 +158,7 @@ export default function Book() {
               </div>
               <div className="mt-8 flex justify-end">
                 <Button onClick={handleNextStep} disabled={!selectedServiceId} className="w-full sm:w-auto px-8">
-                  Continue <ChevronRight size={18} className="ml-2" />
+                  {t.book.continue} <ChevronRight size={18} className="ml-2" />
                 </Button>
               </div>
             </div>
@@ -169,15 +167,15 @@ export default function Book() {
           {/* Step 2: Date & Time */}
           {step === 2 && (
             <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
-              <h2 className="text-2xl font-serif font-bold mb-2">Choose Date & Time</h2>
+              <h2 className="text-2xl font-serif font-bold mb-2">{t.book.chooseDatetime}</h2>
               {selectedService && (
                 <p className="text-muted-foreground mb-8">
-                  Booking: <span className="font-medium text-foreground">{selectedService.name}</span> ({selectedService.duration} mins)
+                  {t.book.booking} <span className="font-medium text-foreground">{selectedService.name}</span> ({selectedService.duration} mins)
                 </p>
               )}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
                 <div>
-                  <h3 className="font-medium mb-4">Select Date</h3>
+                  <h3 className="font-medium mb-4">{t.book.selectDate}</h3>
                   <div className="border rounded-xl p-2 inline-block">
                     <Calendar
                       mode="single"
@@ -189,7 +187,7 @@ export default function Book() {
                   </div>
                 </div>
                 <div>
-                  <h3 className="font-medium mb-4">Available Times</h3>
+                  <h3 className="font-medium mb-4">{t.book.availableTimes}</h3>
                   {selectedDate ? (
                     <div className="grid grid-cols-2 gap-3">
                       {timeSlots.map((time) => (
@@ -205,14 +203,14 @@ export default function Book() {
                     </div>
                   ) : (
                     <div className="h-full flex items-center justify-center text-muted-foreground bg-gray-50 rounded-xl border border-dashed p-6 text-center">
-                      Please select a date first to see available times.
+                      {t.book.selectDateFirst}
                     </div>
                   )}
                 </div>
               </div>
               <div className="mt-10 flex justify-end">
                 <Button onClick={handleNextStep} disabled={!selectedDate || !selectedTime} className="w-full sm:w-auto px-8">
-                  Continue <ChevronRight size={18} className="ml-2" />
+                  {t.book.continue} <ChevronRight size={18} className="ml-2" />
                 </Button>
               </div>
             </div>
@@ -221,7 +219,7 @@ export default function Book() {
           {/* Step 3: Your Details */}
           {step === 3 && (
             <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
-              <h2 className="text-2xl font-serif font-bold mb-6">Your Details</h2>
+              <h2 className="text-2xl font-serif font-bold mb-6">{t.book.yourDetails}</h2>
 
               <div className="bg-gray-50 p-4 rounded-lg mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4 border">
                 <div>
@@ -232,49 +230,49 @@ export default function Book() {
                 </div>
                 <div className="text-xl font-bold text-primary font-serif">
                   {selectedService && Number(selectedService.price) === 0
-                    ? "Free"
+                    ? t.book.free
                     : `$${selectedService?.price} CAD`}
                 </div>
               </div>
 
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
                 <div>
-                  <label className="block text-sm font-medium mb-1">Full Name *</label>
+                  <label className="block text-sm font-medium mb-1">{t.book.fullName}</label>
                   <Input {...form.register("clientName")} placeholder="John Doe" />
                   {form.formState.errors.clientName && <p className="text-sm text-destructive mt-1">{form.formState.errors.clientName.message}</p>}
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   <div>
-                    <label className="block text-sm font-medium mb-1">Email Address *</label>
+                    <label className="block text-sm font-medium mb-1">{t.book.emailAddress}</label>
                     <Input type="email" {...form.register("clientEmail")} placeholder="john@example.com" />
                     {form.formState.errors.clientEmail && <p className="text-sm text-destructive mt-1">{form.formState.errors.clientEmail.message}</p>}
                   </div>
                   <div>
-                    <label className="block text-sm font-medium mb-1">Phone Number *</label>
+                    <label className="block text-sm font-medium mb-1">{t.book.phoneNumber}</label>
                     <Input {...form.register("clientPhone")} placeholder="+1 (514) 000-0000" />
                     {form.formState.errors.clientPhone && <p className="text-sm text-destructive mt-1">{form.formState.errors.clientPhone.message}</p>}
                   </div>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium mb-1">Notes (Optional)</label>
-                  <Textarea {...form.register("notes")} placeholder="Any specific questions or details to share before the meeting?" className="min-h-[100px]" />
+                  <label className="block text-sm font-medium mb-1">{t.book.notes}</label>
+                  <Textarea {...form.register("notes")} placeholder={t.book.notesPlaceholder} className="min-h-[100px]" />
                 </div>
 
                 <div className="pt-6 mt-6 border-t">
                   {selectedService && Number(selectedService.price) > 0 && (
                     <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
                       <Lock size={14} />
-                      <span>You'll be redirected to Stripe's secure checkout to complete payment.</span>
+                      <span>{t.book.stripeRedirect}</span>
                     </div>
                   )}
                   <div className="flex justify-end">
                     <Button type="submit" size="lg" className="w-full sm:w-auto px-10" disabled={isPending}>
                       {isPending ? (
-                        isRedirecting ? "Redirecting to payment..." : "Processing..."
+                        isRedirecting ? t.book.redirecting : t.book.processing
                       ) : selectedService && Number(selectedService.price) > 0 ? (
-                        <><CreditCard size={18} className="mr-2" /> Proceed to Payment</>
+                        <><CreditCard size={18} className="mr-2" /> {t.book.proceedToPayment}</>
                       ) : (
-                        "Confirm Booking"
+                        t.book.confirmBooking
                       )}
                     </Button>
                   </div>

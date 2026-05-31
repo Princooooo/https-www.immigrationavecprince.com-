@@ -5,18 +5,18 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 export default function Services() {
+  const { t } = useLanguage();
   const { data: services, isLoading } = useListServices();
 
   return (
     <div className="py-20 md:py-28">
       <div className="container mx-auto px-4 md:px-6">
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <h1 className="text-4xl md:text-5xl font-serif font-bold text-foreground mb-6">Our Services</h1>
-          <p className="text-xl text-muted-foreground">
-            Clear, actionable advice to navigate the Canadian immigration process. Find the service that matches where you are in your journey.
-          </p>
+          <h1 className="text-4xl md:text-5xl font-serif font-bold text-foreground mb-6">{t.services.title}</h1>
+          <p className="text-xl text-muted-foreground">{t.services.subtitle}</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
@@ -43,22 +43,22 @@ export default function Services() {
               <Card className="h-full flex flex-col border-border/60 hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
                 <CardContent className="p-8 flex flex-col flex-1 relative overflow-hidden">
                   <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-bl-full -z-10"></div>
-                  
+
                   <div className="inline-block px-3 py-1 rounded-full bg-muted text-xs font-medium text-foreground mb-6 w-fit">
                     {service.category}
                   </div>
-                  
+
                   <h3 className="text-2xl font-serif font-bold mb-4">{service.name}</h3>
                   <p className="text-muted-foreground mb-8 flex-1 leading-relaxed">{service.description}</p>
-                  
+
                   <div className="space-y-4 mb-8">
                     <div className="flex items-center gap-3 text-sm text-foreground">
-                      <Clock size={16} className="text-primary" /> 
-                      <span className="font-medium">{service.duration} Minute Session</span>
+                      <Clock size={16} className="text-primary" />
+                      <span className="font-medium">{service.duration} {t.services.minuteSession}</span>
                     </div>
                     <div className="flex items-center gap-3 text-sm text-foreground">
-                      <Check size={16} className="text-primary" /> 
-                      <span>1-on-1 Expert Guidance</span>
+                      <Check size={16} className="text-primary" />
+                      <span>{t.services.expertGuidance}</span>
                     </div>
                   </div>
 
@@ -67,7 +67,7 @@ export default function Services() {
                       ${service.price}
                     </div>
                     <Button asChild className="bg-secondary text-secondary-foreground hover:bg-secondary/90 px-6">
-                      <Link href={`/book?service=${service.id}`}>Book Now</Link>
+                      <Link href={`/book?service=${service.id}`}>{t.services.bookNow}</Link>
                     </Button>
                   </div>
                 </CardContent>

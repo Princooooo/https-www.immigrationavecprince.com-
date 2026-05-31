@@ -4,8 +4,10 @@ import { Link } from "wouter";
 import { CheckCircle, Calendar, Mail, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useGetAppointment } from "@workspace/api-client-react";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 export default function BookSuccess() {
+  const { t } = useLanguage();
   const searchParams = new URLSearchParams(useSearch());
   const appointmentId = searchParams.get("appointmentId");
   const [parsedId, setParsedId] = useState<number | null>(null);
@@ -33,10 +35,10 @@ export default function BookSuccess() {
           </div>
 
           <h1 className="text-3xl font-serif font-bold text-foreground mb-3">
-            Booking Confirmed!
+            {t.bookSuccess.title}
           </h1>
           <p className="text-muted-foreground text-lg mb-8">
-            Your consultation has been scheduled. We look forward to helping you with your Canadian immigration journey.
+            {t.bookSuccess.subtitle}
           </p>
 
           {appointment && (
@@ -44,21 +46,21 @@ export default function BookSuccess() {
               <div className="flex items-start gap-3">
                 <Calendar className="w-5 h-5 text-primary mt-0.5 shrink-0" />
                 <div>
-                  <p className="text-sm text-muted-foreground">Service</p>
+                  <p className="text-sm text-muted-foreground">{t.bookSuccess.labelService}</p>
                   <p className="font-semibold">{appointment.serviceName}</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
                 <Calendar className="w-5 h-5 text-primary mt-0.5 shrink-0" />
                 <div>
-                  <p className="text-sm text-muted-foreground">Date & Time</p>
+                  <p className="text-sm text-muted-foreground">{t.bookSuccess.labelDateTime}</p>
                   <p className="font-semibold">{appointment.date} at {appointment.timeSlot}</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
                 <Mail className="w-5 h-5 text-primary mt-0.5 shrink-0" />
                 <div>
-                  <p className="text-sm text-muted-foreground">Confirmation sent to</p>
+                  <p className="text-sm text-muted-foreground">{t.bookSuccess.labelConfirmation}</p>
                   <p className="font-semibold">{appointment.clientEmail}</p>
                 </div>
               </div>
@@ -68,12 +70,12 @@ export default function BookSuccess() {
           <div className="space-y-3">
             <Link href="/">
               <Button size="lg" className="w-full">
-                Return to Home <ArrowRight className="ml-2 w-4 h-4" />
+                {t.bookSuccess.returnHome} <ArrowRight className="ml-2 w-4 h-4" />
               </Button>
             </Link>
             <Link href="/book">
               <Button variant="outline" size="lg" className="w-full">
-                Book Another Consultation
+                {t.bookSuccess.bookAnother}
               </Button>
             </Link>
           </div>
