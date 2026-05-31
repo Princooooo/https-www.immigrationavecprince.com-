@@ -13,11 +13,12 @@ import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
 import { Check, ChevronRight, Clock, ArrowLeft, CreditCard, Lock } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
+import { servicesData } from "@/i18n/translations";
 
 const timeSlots = ["09:00 AM", "10:00 AM", "11:00 AM", "01:00 PM", "02:00 PM", "03:00 PM", "04:00 PM"];
 
 export default function Book() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const searchParams = new URLSearchParams(useSearch());
   const initialServiceId = searchParams.get("service") ? Number(searchParams.get("service")) : null;
   const wasCancelled = searchParams.get("cancelled") === "1";
@@ -33,6 +34,8 @@ export default function Book() {
   const createCheckoutSession = useCreateCheckoutSession();
   const { toast } = useToast();
 
+  const svcTranslations = servicesData[language] as Record<number, { name: string; description: string }>;
+
   const clientSchema = z.object({
     clientName: z.string().min(1, t.book.validationName),
     clientEmail: z.string().email(t.book.validationEmail),
@@ -46,6 +49,8 @@ export default function Book() {
   });
 
   const selectedService = services?.find(s => s.id === selectedServiceId);
+  const selectedServiceTranslated = selectedService ? (svcTranslations[selectedService.id] ?? null) : null;
+  const selectedServiceName = selectedServiceTranslated?.name ?? selectedService?.name ?? "";
 
   const onSubmit = (data: z.infer<typeof clientSchema>) => {
     if (!selectedServiceId || !selectedDate || !selectedTime) return;
@@ -62,9 +67,7 @@ export default function Book() {
       }
     }, {
       onSuccess: (appointment) => {
-        createCheckoutSession.mutate({
-          data: { appointmentId: appointment.id }
-        }, {
+        createCheckoutSession.mutate({ data: { appointmentId: appointment.id } }, {
           onSuccess: (result) => {
             if (result.isFree || !result.url) {
               window.location.href = `/book/success?appointmentId=${appointment.id}`;
@@ -135,26 +138,29 @@ export default function Book() {
             <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
               <h2 className="text-2xl font-serif font-bold mb-6">{t.book.selectService}</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {services?.map((service) => (
-                  <Card
-                    key={service.id}
-                    className={`cursor-pointer transition-all ${selectedServiceId === service.id ? 'border-primary ring-1 ring-primary shadow-md' : 'hover:border-primary/50'}`}
-                    onClick={() => setSelectedServiceId(service.id)}
-                  >
-                    <CardContent className="p-6">
-                      <div className="flex justify-between items-start mb-2">
-                        <h3 className="font-bold font-serif text-lg">{service.name}</h3>
-                        <span className="font-bold text-primary">
-                          {Number(service.price) === 0 ? t.book.free : `$${service.price} CAD`}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2 text-sm text-muted-foreground mb-3">
-                        <Clock size={14} /> {service.duration} mins
-                      </div>
-                      <p className="text-sm text-muted-foreground line-clamp-2">{service.description}</p>
-                    </CardContent>
-                  </Card>
-                ))}
+                {services?.map((service) => {
+                  const tr = svcTranslations[service.id];
+                  return (
+                    <Card
+                      key={service.id}
+                      className={`cursor-pointer transition-all ${selectedServiceId === service.id ? 'border-primary ring-1 ring-primary shadow-md' : 'hover:border-primary/50'}`}
+                      onClick={() => setSelectedServiceId(service.id)}
+                    >
+                      <CardContent className="p-6">
+                        <div className="flex justify-between items-start mb-2">
+                          <h3 className="font-bold font-serif text-lg">{tr?.name ?? service.name}</h3>
+                          <span className="font-bold text-primary">
+                            {Number(service.price) === 0 ? t.book.free : `$${service.price} CAD`}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2 text-sm text-muted-foreground mb-3">
+                          <Clock size={14} /> {service.duration} mins
+                        </div>
+                        <p className="text-sm text-muted-foreground line-clamp-2">{tr?.description ?? service.description}</p>
+                      </CardContent>
+                    </Card>
+                  );
+                })}
               </div>
               <div className="mt-8 flex justify-end">
                 <Button onClick={handleNextStep} disabled={!selectedServiceId} className="w-full sm:w-auto px-8">
@@ -170,7 +176,7 @@ export default function Book() {
               <h2 className="text-2xl font-serif font-bold mb-2">{t.book.chooseDatetime}</h2>
               {selectedService && (
                 <p className="text-muted-foreground mb-8">
-                  {t.book.booking} <span className="font-medium text-foreground">{selectedService.name}</span> ({selectedService.duration} mins)
+                  {t.book.booking} <span className="font-medium text-foreground">{selectedServiceName}</span> ({selectedService.duration} mins)
                 </p>
               )}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
@@ -223,7 +229,7 @@ export default function Book() {
 
               <div className="bg-gray-50 p-4 rounded-lg mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4 border">
                 <div>
-                  <h4 className="font-bold text-foreground">{selectedService?.name}</h4>
+                  <h4 className="font-bold text-foreground">{selectedServiceName}</h4>
                   <p className="text-sm text-muted-foreground">
                     {selectedDate && format(selectedDate, 'MMMM d, yyyy')} at {selectedTime}
                   </p>
@@ -238,13 +244,13 @@ export default function Book() {
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
                 <div>
                   <label className="block text-sm font-medium mb-1">{t.book.fullName}</label>
-                  <Input {...form.register("clientName")} placeholder="John Doe" />
+                  <Input {...form.register("clientName")} placeholder="Jean Tremblay" />
                   {form.formState.errors.clientName && <p className="text-sm text-destructive mt-1">{form.formState.errors.clientName.message}</p>}
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   <div>
                     <label className="block text-sm font-medium mb-1">{t.book.emailAddress}</label>
-                    <Input type="email" {...form.register("clientEmail")} placeholder="john@example.com" />
+                    <Input type="email" {...form.register("clientEmail")} placeholder="jean@exemple.com" />
                     {form.formState.errors.clientEmail && <p className="text-sm text-destructive mt-1">{form.formState.errors.clientEmail.message}</p>}
                   </div>
                   <div>

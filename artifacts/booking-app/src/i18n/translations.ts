@@ -1,5 +1,109 @@
 export type Language = "en" | "fr";
 
+export const faqsData = {
+  en: [
+    {
+      id: 1,
+      question: "Do I need a CAQ to study in Canada?",
+      answer: "The CAQ (Certificat d'Acceptation du Québec) is required only if you plan to study in the province of Quebec. If you are studying in any other Canadian province, you do not need a CAQ — only a study permit from IRCC.",
+    },
+    {
+      id: 2,
+      question: "How long does a study permit take to process?",
+      answer: "Processing times vary depending on your country of citizenship and application volume. Currently, most study permit applications take between 4 to 16 weeks. It is strongly recommended to apply as early as possible — ideally 3 to 4 months before your program start date.",
+    },
+    {
+      id: 3,
+      question: "Can I work while studying in Canada?",
+      answer: "Yes! Most full-time international students enrolled at a Designated Learning Institution (DLI) are eligible to work up to 20 hours per week during school sessions and full-time during scheduled breaks (winter and summer). You do not need a separate work permit — this is included in your study permit conditions.",
+    },
+    {
+      id: 4,
+      question: "What is a DLI and why does it matter?",
+      answer: "A Designated Learning Institution (DLI) is a school approved by a provincial or territorial government to host international students. You must be accepted by a DLI before you can apply for a study permit. Check the IRCC website to verify your school's DLI status.",
+    },
+    {
+      id: 5,
+      question: "What documents do I need for a study permit application?",
+      answer: "Core documents typically include: a valid passport, acceptance letter from your DLI, proof of financial support (bank statements, scholarship letters), Statement of Purpose/Study Plan, biometrics, and any additional documents specific to your country. Our Study Permit Review service helps ensure your document package is complete and compelling.",
+    },
+    {
+      id: 6,
+      question: "Can I bring my family to Canada while I study?",
+      answer: "In many cases, yes. Depending on your study permit conditions and program length, your spouse or common-law partner may be eligible for an open work permit, and dependent children may be able to study in Canada. Book a consultation to discuss your specific family situation.",
+    },
+    {
+      id: 7,
+      question: "What happens after I graduate — can I stay in Canada?",
+      answer: "Graduates from eligible Canadian DLIs can apply for a Post-Graduation Work Permit (PGWP), which allows you to work in Canada for up to 3 years. The PGWP is a key pathway toward Canadian permanent residency. We can help you plan your pathway from day one.",
+    },
+    {
+      id: 8,
+      question: "How do I book a consultation?",
+      answer: "Simply click the \"Book a Consultation\" button anywhere on the site, select your service, choose a date and time that works for you, fill in your details, and submit. You will receive a confirmation email with all the details. It's that simple!",
+    },
+  ],
+  fr: [
+    {
+      id: 1,
+      question: "Ai-je besoin d'une CAQ pour étudier au Canada ?",
+      answer: "Le CAQ (Certificat d'Acceptation du Québec) est requis uniquement si vous prévoyez étudier dans la province de Québec. Si vous étudiez dans toute autre province canadienne, vous n'avez pas besoin d'un CAQ — seulement d'un permis d'études d'IRCC.",
+    },
+    {
+      id: 2,
+      question: "Combien de temps prend le traitement d'un permis d'études ?",
+      answer: "Les délais de traitement varient selon votre pays de citoyenneté et le volume de demandes. Actuellement, la plupart des demandes de permis d'études prennent entre 4 et 16 semaines. Il est fortement recommandé de faire votre demande le plus tôt possible — idéalement 3 à 4 mois avant la date de début de votre programme.",
+    },
+    {
+      id: 3,
+      question: "Puis-je travailler pendant mes études au Canada ?",
+      answer: "Oui ! La plupart des étudiants internationaux à temps plein inscrits dans un Établissement d'enseignement désigné (EED) peuvent travailler jusqu'à 20 heures par semaine pendant les sessions scolaires et à temps plein pendant les congés (hiver et été). Vous n'avez pas besoin d'un permis de travail séparé — cela est inclus dans les conditions de votre permis d'études.",
+    },
+    {
+      id: 4,
+      question: "Qu'est-ce qu'un EED et pourquoi est-ce important ?",
+      answer: "Un Établissement d'enseignement désigné (EED) est une école approuvée par un gouvernement provincial ou territorial pour accueillir des étudiants internationaux. Vous devez être accepté par un EED avant de pouvoir demander un permis d'études. Consultez le site web d'IRCC pour vérifier le statut EED de votre école.",
+    },
+    {
+      id: 5,
+      question: "Quels documents sont nécessaires pour une demande de permis d'études ?",
+      answer: "Les documents principaux comprennent généralement : un passeport valide, une lettre d'acceptation de votre EED, une preuve de soutien financier (relevés bancaires, lettres de bourse), un exposé de projet/plan d'études, des données biométriques, et tout document supplémentaire spécifique à votre pays. Notre service de Révision du permis d'études vous aide à vous assurer que votre dossier est complet et convaincant.",
+    },
+    {
+      id: 6,
+      question: "Puis-je amener ma famille au Canada pendant mes études ?",
+      answer: "Dans de nombreux cas, oui. Selon les conditions de votre permis d'études et la durée de votre programme, votre conjoint ou partenaire de fait peut être admissible à un permis de travail ouvert, et vos enfants à charge peuvent être en mesure d'étudier au Canada. Réservez une consultation pour discuter de votre situation familiale spécifique.",
+    },
+    {
+      id: 7,
+      question: "Que se passe-t-il après l'obtention de mon diplôme ? Puis-je rester au Canada ?",
+      answer: "Les diplômés d'EED canadiens admissibles peuvent demander un Permis de travail post-diplôme (PTPD), qui vous permet de travailler au Canada pendant jusqu'à 3 ans. Le PTPD est une voie clé vers la résidence permanente canadienne. Nous pouvons vous aider à planifier votre parcours dès le premier jour.",
+    },
+    {
+      id: 8,
+      question: "Comment réserver une consultation ?",
+      answer: "Cliquez simplement sur le bouton « Prendre un rendez-vous » n'importe où sur le site, sélectionnez votre service, choisissez une date et une heure qui vous conviennent, remplissez vos coordonnées et soumettez. Vous recevrez un courriel de confirmation avec tous les détails. C'est aussi simple que ça !",
+    },
+  ],
+};
+
+export const servicesData = {
+  en: {
+    1: { name: "Free Orientation Call", description: "A complimentary 15-minute call to discuss your study goals in Canada, understand your situation, and determine which services are the right fit for you." },
+    2: { name: "Study Permit Review", description: "Complete review of your study permit application including document checklist, letter of explanation guidance, and expert feedback before you submit to IRCC." },
+    3: { name: "CAQ Guidance Session", description: "Step-by-step guidance for obtaining your Certificat d'Acceptation du Québec (CAQ) — required for international students studying in Quebec. Includes document prep and submission tips." },
+    4: { name: "Admission Assistance Package", description: "Full support with Canadian college and university applications: school selection, document preparation, SOP review, and application submission strategy." },
+    5: { name: "Personalized Consultation", description: "A comprehensive 90-minute one-on-one consultation covering your complete immigration pathway — study permit, CAQ, school selection, and post-graduation work permit planning." },
+  },
+  fr: {
+    1: { name: "Appel d'orientation gratuit", description: "Un appel gratuit de 15 minutes pour discuter de vos objectifs d'études au Canada, comprendre votre situation et déterminer quels services vous conviennent le mieux." },
+    2: { name: "Révision du permis d'études", description: "Révision complète de votre demande de permis d'études incluant une liste de documents, des conseils sur la lettre d'explication et des commentaires d'experts avant votre soumission à IRCC." },
+    3: { name: "Session de guidance CAQ", description: "Accompagnement étape par étape pour l'obtention de votre Certificat d'Acceptation du Québec (CAQ) — requis pour les étudiants internationaux au Québec. Inclut la préparation des documents et des conseils de soumission." },
+    4: { name: "Forfait d'aide à l'admission", description: "Soutien complet pour vos demandes d'admission dans les collèges et universités canadiens : sélection d'école, préparation des documents, révision du SOP et stratégie de soumission." },
+    5: { name: "Consultation personnalisée", description: "Une consultation individuelle complète de 90 minutes couvrant votre parcours d'immigration — permis d'études, CAQ, sélection d'école et planification du permis de travail post-diplôme." },
+  },
+} as const;
+
 export const translations = {
   en: {
     nav: {
@@ -190,7 +294,7 @@ export const translations = {
     },
     book: {
       stepService: "Service",
-      stepDateTime: "Date & heure",
+      stepDateTime: "Date et heure",
       stepDetails: "Vos coordonnées",
       selectService: "Choisissez un service",
       free: "Gratuit",

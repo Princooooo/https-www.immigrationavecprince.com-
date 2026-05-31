@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { useListServices, useListTestimonials, useListFaqs, useSubmitContact } from "@workspace/api-client-react";
+import { useListServices, useListTestimonials, useSubmitContact } from "@workspace/api-client-react";
 import { SiTiktok } from "react-icons/si";
 import { ArrowRight, CheckCircle2, Clock, Star } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -13,14 +13,17 @@ import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
 import { useLanguage } from "@/i18n/LanguageContext";
+import { faqsData, servicesData } from "@/i18n/translations";
 
 export default function Home() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { data: services } = useListServices();
   const { data: testimonials } = useListTestimonials();
-  const { data: faqs } = useListFaqs();
   const submitContact = useSubmitContact();
   const { toast } = useToast();
+
+  const faqs = faqsData[language];
+  const svcTranslations = servicesData[language] as Record<number, { name: string; description: string }>;
 
   const contactSchema = z.object({
     name: z.string().min(1, t.home.validationName),
@@ -110,31 +113,34 @@ export default function Home() {
             <p className="text-muted-foreground mt-4 text-lg">{t.home.servicesSubtitle}</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {featuredServices.map((service, index) => (
-              <motion.div
-                key={service.id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-              >
-                <Card className="h-full flex flex-col border-border/50 hover:shadow-lg transition-all hover:border-primary/50 group">
-                  <CardContent className="p-8 flex flex-col flex-1">
-                    <h3 className="text-2xl font-serif font-bold mb-3">{service.name}</h3>
-                    <p className="text-muted-foreground mb-6 flex-1">{service.description}</p>
-                    <div className="flex items-center justify-between mb-8 pb-6 border-b border-border/50">
-                      <div className="flex items-center text-foreground font-medium gap-2">
-                        <Clock size={18} className="text-primary" /> {service.duration} mins
+            {featuredServices.map((service, index) => {
+              const translated = svcTranslations[service.id];
+              return (
+                <motion.div
+                  key={service.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.5, delay: index * 0.1 }}
+                >
+                  <Card className="h-full flex flex-col border-border/50 hover:shadow-lg transition-all hover:border-primary/50 group">
+                    <CardContent className="p-8 flex flex-col flex-1">
+                      <h3 className="text-2xl font-serif font-bold mb-3">{translated?.name ?? service.name}</h3>
+                      <p className="text-muted-foreground mb-6 flex-1">{translated?.description ?? service.description}</p>
+                      <div className="flex items-center justify-between mb-8 pb-6 border-b border-border/50">
+                        <div className="flex items-center text-foreground font-medium gap-2">
+                          <Clock size={18} className="text-primary" /> {service.duration} mins
+                        </div>
+                        <div className="text-xl font-bold">${service.price}</div>
                       </div>
-                      <div className="text-xl font-bold">${service.price}</div>
-                    </div>
-                    <Button className="w-full group-hover:bg-primary group-hover:text-primary-foreground transition-colors" variant="outline" asChild>
-                      <Link href="/book">{t.home.bookSession}</Link>
-                    </Button>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            ))}
+                      <Button className="w-full group-hover:bg-primary group-hover:text-primary-foreground transition-colors" variant="outline" asChild>
+                        <Link href="/book">{t.home.bookSession}</Link>
+                      </Button>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              );
+            })}
           </div>
           <div className="mt-12 text-center">
             <Button variant="ghost" className="text-primary font-semibold hover:text-primary/80 hover:bg-transparent" asChild>
@@ -169,8 +175,8 @@ export default function Home() {
         </section>
       )}
 
-      {/* FAQ */}
-      {faqs && faqs.length > 0 && (
+      {/* FAQ — uses translated content */}
+      {faqs.length > 0 && (
         <section className="py-20 md:py-28">
           <div className="container mx-auto px-4 md:px-6 max-w-3xl">
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-center text-foreground mb-12">{t.home.faqTitle}</h2>

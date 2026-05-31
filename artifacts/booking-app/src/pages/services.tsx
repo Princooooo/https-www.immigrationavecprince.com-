@@ -6,10 +6,12 @@ import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLanguage } from "@/i18n/LanguageContext";
+import { servicesData } from "@/i18n/translations";
 
 export default function Services() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { data: services, isLoading } = useListServices();
+  const svcTranslations = servicesData[language] as Record<number, { name: string; description: string }>;
 
   return (
     <div className="py-20 md:py-28">
@@ -33,47 +35,50 @@ export default function Services() {
                 </CardContent>
               </Card>
             ))
-          ) : services?.map((service, index) => (
-            <motion.div
-              key={service.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: index * 0.1 }}
-            >
-              <Card className="h-full flex flex-col border-border/60 hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
-                <CardContent className="p-8 flex flex-col flex-1 relative overflow-hidden">
-                  <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-bl-full -z-10"></div>
+          ) : services?.map((service, index) => {
+            const translated = svcTranslations[service.id];
+            return (
+              <motion.div
+                key={service.id}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: index * 0.1 }}
+              >
+                <Card className="h-full flex flex-col border-border/60 hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+                  <CardContent className="p-8 flex flex-col flex-1 relative overflow-hidden">
+                    <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-bl-full -z-10"></div>
 
-                  <div className="inline-block px-3 py-1 rounded-full bg-muted text-xs font-medium text-foreground mb-6 w-fit">
-                    {service.category}
-                  </div>
-
-                  <h3 className="text-2xl font-serif font-bold mb-4">{service.name}</h3>
-                  <p className="text-muted-foreground mb-8 flex-1 leading-relaxed">{service.description}</p>
-
-                  <div className="space-y-4 mb-8">
-                    <div className="flex items-center gap-3 text-sm text-foreground">
-                      <Clock size={16} className="text-primary" />
-                      <span className="font-medium">{service.duration} {t.services.minuteSession}</span>
+                    <div className="inline-block px-3 py-1 rounded-full bg-muted text-xs font-medium text-foreground mb-6 w-fit">
+                      {service.category}
                     </div>
-                    <div className="flex items-center gap-3 text-sm text-foreground">
-                      <Check size={16} className="text-primary" />
-                      <span>{t.services.expertGuidance}</span>
-                    </div>
-                  </div>
 
-                  <div className="pt-6 border-t border-border/50 flex items-center justify-between">
-                    <div className="text-3xl font-bold font-serif text-foreground">
-                      ${service.price}
+                    <h3 className="text-2xl font-serif font-bold mb-4">{translated?.name ?? service.name}</h3>
+                    <p className="text-muted-foreground mb-8 flex-1 leading-relaxed">{translated?.description ?? service.description}</p>
+
+                    <div className="space-y-4 mb-8">
+                      <div className="flex items-center gap-3 text-sm text-foreground">
+                        <Clock size={16} className="text-primary" />
+                        <span className="font-medium">{service.duration} {t.services.minuteSession}</span>
+                      </div>
+                      <div className="flex items-center gap-3 text-sm text-foreground">
+                        <Check size={16} className="text-primary" />
+                        <span>{t.services.expertGuidance}</span>
+                      </div>
                     </div>
-                    <Button asChild className="bg-secondary text-secondary-foreground hover:bg-secondary/90 px-6">
-                      <Link href={`/book?service=${service.id}`}>{t.services.bookNow}</Link>
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
-          ))}
+
+                    <div className="pt-6 border-t border-border/50 flex items-center justify-between">
+                      <div className="text-3xl font-bold font-serif text-foreground">
+                        {Number(service.price) === 0 ? t.book.free : `$${service.price}`}
+                      </div>
+                      <Button asChild className="bg-secondary text-secondary-foreground hover:bg-secondary/90 px-6">
+                        <Link href={`/book?service=${service.id}`}>{t.services.bookNow}</Link>
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            );
+          })}
         </div>
       </div>
     </div>
