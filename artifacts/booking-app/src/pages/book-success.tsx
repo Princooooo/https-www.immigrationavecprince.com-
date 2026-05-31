@@ -1,0 +1,84 @@
+import { useEffect, useState } from "react";
+import { useSearch } from "wouter";
+import { Link } from "wouter";
+import { CheckCircle, Calendar, Mail, ArrowRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useGetAppointment } from "@workspace/api-client-react";
+
+export default function BookSuccess() {
+  const searchParams = new URLSearchParams(useSearch());
+  const appointmentId = searchParams.get("appointmentId");
+  const [parsedId, setParsedId] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (appointmentId) {
+      const num = parseInt(appointmentId, 10);
+      if (!isNaN(num)) setParsedId(num);
+    }
+  }, [appointmentId]);
+
+  const { data: appointment } = useGetAppointment(
+    parsedId ?? 0,
+    { query: { enabled: parsedId !== null, queryKey: ["appointment", parsedId] } }
+  );
+
+  return (
+    <div className="min-h-[calc(100vh-80px)] bg-gray-50 flex items-center justify-center py-16 px-4">
+      <div className="max-w-lg w-full text-center">
+        <div className="bg-white rounded-2xl shadow-sm border border-border p-10">
+          <div className="flex justify-center mb-6">
+            <div className="w-20 h-20 bg-green-50 rounded-full flex items-center justify-center">
+              <CheckCircle className="w-12 h-12 text-green-500" />
+            </div>
+          </div>
+
+          <h1 className="text-3xl font-serif font-bold text-foreground mb-3">
+            Booking Confirmed!
+          </h1>
+          <p className="text-muted-foreground text-lg mb-8">
+            Your consultation has been scheduled. We look forward to helping you with your Canadian immigration journey.
+          </p>
+
+          {appointment && (
+            <div className="bg-gray-50 rounded-xl p-5 mb-8 text-left space-y-3 border">
+              <div className="flex items-start gap-3">
+                <Calendar className="w-5 h-5 text-primary mt-0.5 shrink-0" />
+                <div>
+                  <p className="text-sm text-muted-foreground">Service</p>
+                  <p className="font-semibold">{appointment.serviceName}</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <Calendar className="w-5 h-5 text-primary mt-0.5 shrink-0" />
+                <div>
+                  <p className="text-sm text-muted-foreground">Date & Time</p>
+                  <p className="font-semibold">{appointment.date} at {appointment.timeSlot}</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <Mail className="w-5 h-5 text-primary mt-0.5 shrink-0" />
+                <div>
+                  <p className="text-sm text-muted-foreground">Confirmation sent to</p>
+                  <p className="font-semibold">{appointment.clientEmail}</p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div className="space-y-3">
+            <Link href="/">
+              <Button size="lg" className="w-full">
+                Return to Home <ArrowRight className="ml-2 w-4 h-4" />
+              </Button>
+            </Link>
+            <Link href="/book">
+              <Button variant="outline" size="lg" className="w-full">
+                Book Another Consultation
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

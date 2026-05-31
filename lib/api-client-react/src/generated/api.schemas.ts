@@ -114,6 +114,16 @@ export interface Faq {
   sortOrder: number;
 }
 
+export interface CheckoutSessionInput {
+  appointmentId: number;
+}
+
+export interface CheckoutSessionResult {
+  /** @nullable */
+  url: string | null;
+  isFree: boolean;
+}
+
 export interface AdminStats {
   totalAppointments: number;
   pendingAppointments: number;

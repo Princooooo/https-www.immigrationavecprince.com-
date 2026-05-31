@@ -194,6 +194,19 @@ export const ListFaqsResponse = zod.array(ListFaqsResponseItem)
 
 
 /**
+ * @summary Create a Stripe checkout session for an appointment
+ */
+export const CreateCheckoutSessionBody = zod.object({
+  "appointmentId": zod.number()
+})
+
+export const CreateCheckoutSessionResponse = zod.object({
+  "url": zod.string().nullable(),
+  "isFree": zod.boolean()
+})
+
+
+/**
  * @summary Get admin dashboard statistics
  */
 export const GetAdminStatsResponse = zod.object({

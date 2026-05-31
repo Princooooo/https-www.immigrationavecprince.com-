@@ -6,6 +6,7 @@ import { Layout } from "./components/layout";
 import Home from "./pages/home";
 import Services from "./pages/services";
 import Book from "./pages/book";
+import BookSuccess from "./pages/book-success";
 import Admin from "./pages/admin";
 import NotFound from "@/pages/not-found";
 
@@ -25,6 +26,7 @@ function Router() {
         <Route path="/" component={Home} />
         <Route path="/services" component={Services} />
         <Route path="/book" component={Book} />
+        <Route path="/book/success" component={BookSuccess} />
         <Route path="/admin" component={Admin} />
         <Route component={NotFound} />
       </Switch>

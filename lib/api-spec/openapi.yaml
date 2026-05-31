@@ -227,6 +227,29 @@ paths:
                 items:
                   $ref: "#/components/schemas/Faq"
 
+  /checkout/session:
+    post:
+      operationId: createCheckoutSession
+      tags: [appointments]
+      summary: Create a Stripe checkout session for an appointment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CheckoutSessionInput"
+      responses:
+        "200":
+          description: Checkout session created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckoutSessionResult"
+        "400":
+          description: Invalid input
+        "404":
+          description: Appointment not found
+
   /admin/stats:
     get:
       operationId: getAdminStats
@@ -400,6 +423,22 @@ components:
           type: string
         sortOrder:
           type: integer
+
+    CheckoutSessionInput:
+      type: object
+      required: [appointmentId]
+      properties:
+        appointmentId:
+          type: integer
+
+    CheckoutSessionResult:
+      type: object
+      required: [url, isFree]
+      properties:
+        url:
+          type: ["string", "null"]
+        isFree:
+          type: boolean
 
     AdminStats:
       type: object
