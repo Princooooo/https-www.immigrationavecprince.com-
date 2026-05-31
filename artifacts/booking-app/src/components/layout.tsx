@@ -78,8 +78,8 @@ export function Layout({ children }: { children: ReactNode }) {
           <div>
             <h3 className="font-serif text-xl mb-4 text-white">{t.footer.contact}</h3>
             <ul className="space-y-3 text-secondary-foreground/80">
-              <li className="flex items-center gap-3"><Mail size={18} className="text-primary" /> hello@studypathcanada.com</li>
-              <li className="flex items-center gap-3"><MapPin size={18} className="text-primary" /> Toronto, ON, Canada</li>
+              <li className="flex items-center gap-3"><Mail size={18} className="text-primary" /> mortalla.faye15@gmail.com</li>
+              <li className="flex items-center gap-3"><MapPin size={18} className="text-primary" /> Montreal, QC, Canada</li>
             </ul>
           </div>
         </div>
