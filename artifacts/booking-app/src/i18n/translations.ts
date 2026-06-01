@@ -90,17 +90,17 @@ export const faqsData = {
 export const servicesData = {
   en: {
     1: { name: "Free Orientation Call", description: "A complimentary 15-minute call to discuss your study goals in Canada, understand your situation, and determine which services are the right fit for you." },
-    2: { name: "Study Permit Review", description: "Complete review of your study permit application including document checklist, letter of explanation guidance, and expert feedback before you submit to IRCC." },
-    3: { name: "CAQ Guidance Session", description: "Step-by-step guidance for obtaining your Certificat d'Acceptation du Québec (CAQ) — required for international students studying in Quebec. Includes document prep and submission tips." },
-    4: { name: "Admission Assistance Package", description: "Full support with Canadian college and university applications: school selection, document preparation, SOP review, and application submission strategy." },
-    5: { name: "Personalized Consultation", description: "A comprehensive 90-minute one-on-one consultation covering your complete immigration pathway — study permit, CAQ, school selection, and post-graduation work permit planning." },
+    2: { name: "Study Permit Only", description: "Complete support for your study permit application: document checklist, letter of explanation, and expert review before submitting to IRCC." },
+    3: { name: "CAQ Only", description: "Support for obtaining your Quebec Acceptance Certificate (CAQ) — document preparation and submission." },
+    4: { name: "Admission Only", description: "Help with your admission applications to Canadian institutions: school selection, document preparation, and submission." },
+    5: { name: "Full Process Support", description: "Complete A-to-Z support: admission, CAQ, study permit, and planning — your entire Canadian immigration journey." },
   },
   fr: {
     1: { name: "Appel d'orientation gratuit", description: "Un appel gratuit de 15 minutes pour discuter de vos objectifs d'études au Canada, comprendre votre situation et déterminer quels services vous conviennent le mieux." },
-    2: { name: "Révision du permis d'études", description: "Révision complète de votre demande de permis d'études incluant une liste de documents, des conseils sur la lettre d'explication et des commentaires d'experts avant votre soumission à IRCC." },
-    3: { name: "Session de guidance CAQ", description: "Accompagnement étape par étape pour l'obtention de votre Certificat d'Acceptation du Québec (CAQ) — requis pour les étudiants internationaux au Québec. Inclut la préparation des documents et des conseils de soumission." },
-    4: { name: "Forfait d'aide à l'admission", description: "Soutien complet pour vos demandes d'admission dans les collèges et universités canadiens : sélection d'école, préparation des documents, révision du SOP et stratégie de soumission." },
-    5: { name: "Consultation personnalisée", description: "Une consultation individuelle complète de 90 minutes couvrant votre parcours d'immigration — permis d'études, CAQ, sélection d'école et planification du permis de travail post-diplôme." },
+    2: { name: "Permis d'études seulement", description: "Accompagnement complet pour votre demande de permis d'études : liste de documents, lettre d'explication et révision experte avant la soumission à IRCC." },
+    3: { name: "CAQ seulement", description: "Accompagnement pour l'obtention de votre Certificat d'acceptation du Québec (CAQ) — préparation et soumission des documents." },
+    4: { name: "Admission seulement", description: "Aide à vos demandes d'admission dans les établissements canadiens : sélection d'école, préparation et soumission du dossier." },
+    5: { name: "Accompagnement toute la procédure", description: "Accompagnement complet de A à Z : admission, CAQ, permis d'études et planification — tout votre parcours d'immigration au Canada." },
   },
 } as const;
 

@@ -47,7 +47,11 @@ router.post("/checkout/session", async (req, res) => {
     return res.status(404).json({ error: "Service not found" });
   }
 
-  const priceInCents = Math.round(Number(service.price) * 100);
+  // Service prices are stored in FCFA. Stripe charges in CAD, so convert here.
+  // Keep FCFA_PER_CAD in sync with the rate communicated to customers.
+  const FCFA_PER_CAD = 440;
+  const cadAmount = Number(service.price) / FCFA_PER_CAD;
+  const priceInCents = Math.round(cadAmount * 100);
 
   if (priceInCents === 0) {
     await db
