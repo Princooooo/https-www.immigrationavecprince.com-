@@ -104,6 +104,25 @@ export const servicesData = {
   },
 } as const;
 
+export const testimonialsData = {
+  en: {
+    1: { clientName: "Aïssatou Ndiaye", country: "Senegal", serviceUsed: "Study Permit Review", comment: "I was so stressed about my study permit application. After the review session, I felt completely confident. My permit was approved in just 3 weeks! Worth every franc." },
+    2: { clientName: "Mamadou Sow", country: "Senegal", serviceUsed: "Admission Assistance Package", comment: "I had no idea how Canadian admissions worked. The guidance was clear, professional, and genuinely helpful. I got accepted to my first-choice program at Concordia!" },
+    3: { clientName: "Fatou Diop", country: "Senegal", serviceUsed: "CAQ Guidance Session", comment: "The CAQ process seemed so confusing at first. After my session, I had a clear checklist and timeline. My CAQ was approved without any issues. Highly recommend!" },
+    4: { clientName: "Ousmane Bâ", country: "Senegal", serviceUsed: "Personalized Consultation", comment: "Best investment I made for my Canadian journey. We covered everything — school selection, CAQ, study permit, and even work permit planning. I felt prepared and supported." },
+    5: { clientName: "Awa Faye", country: "Senegal", serviceUsed: "Free Orientation Call", comment: "I started with just the free call and it was incredibly informative. I got answers to questions I didn't even know I had. Booked the full consultation right after!" },
+    6: { clientName: "Cheikh Guèye", country: "Senegal", serviceUsed: "Study Permit Review", comment: "My first application was refused. After the study permit review, we found exactly what went wrong. My second application was approved. Thank you for saving my Canadian dream!" },
+  },
+  fr: {
+    1: { clientName: "Aïssatou Ndiaye", country: "Sénégal", serviceUsed: "Révision du permis d'études", comment: "J'étais tellement stressée par ma demande de permis d'études. Après la séance de révision, je me sentais parfaitement confiante. Mon permis a été approuvé en seulement 3 semaines ! Ça vaut chaque franc." },
+    2: { clientName: "Mamadou Sow", country: "Sénégal", serviceUsed: "Forfait d'aide à l'admission", comment: "Je ne savais pas du tout comment fonctionnaient les admissions au Canada. L'accompagnement était clair, professionnel et vraiment utile. J'ai été admis à mon premier choix à Concordia !" },
+    3: { clientName: "Fatou Diop", country: "Sénégal", serviceUsed: "Session de guidance CAQ", comment: "Le processus du CAQ me semblait si compliqué au début. Après ma séance, j'avais une liste claire et un calendrier précis. Mon CAQ a été approuvé sans aucun problème. Je recommande vivement !" },
+    4: { clientName: "Ousmane Bâ", country: "Sénégal", serviceUsed: "Consultation personnalisée", comment: "Le meilleur investissement pour mon projet canadien. Nous avons tout couvert — choix de l'école, CAQ, permis d'études et même le permis de travail. Je me suis senti préparé et soutenu." },
+    5: { clientName: "Awa Faye", country: "Sénégal", serviceUsed: "Appel d'orientation gratuit", comment: "J'ai commencé avec l'appel gratuit et c'était incroyablement instructif. J'ai eu des réponses à des questions que je ne savais même pas avoir. J'ai réservé la consultation complète juste après !" },
+    6: { clientName: "Cheikh Guèye", country: "Sénégal", serviceUsed: "Révision du permis d'études", comment: "Ma première demande avait été refusée. Après la révision du permis d'études, nous avons identifié exactement ce qui n'allait pas. Ma deuxième demande a été approuvée. Merci d'avoir sauvé mon rêve canadien !" },
+  },
+} as const;
+
 export const translations = {
   en: {
     nav: {

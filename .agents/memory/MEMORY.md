@@ -1,0 +1,1 @@
+- [i18n content overrides](i18n-content-overrides.md) — services/FAQs/testimonials render bilingual via id-keyed override map; DB base must stay English so EN visitors never see FR on a lookup miss.

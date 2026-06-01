@@ -13,7 +13,7 @@ import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
 import { useLanguage } from "@/i18n/LanguageContext";
-import { faqsData, servicesData } from "@/i18n/translations";
+import { faqsData, servicesData, testimonialsData } from "@/i18n/translations";
 import { formatFcfa } from "@/lib/utils";
 
 export default function Home() {
@@ -25,6 +25,7 @@ export default function Home() {
 
   const faqs = faqsData[language];
   const svcTranslations = servicesData[language] as Record<number, { name: string; description: string }>;
+  const testimonialTranslations = testimonialsData[language] as Record<number, { clientName: string; country: string; serviceUsed: string; comment: string }>;
 
   const contactSchema = z.object({
     name: z.string().min(1, t.home.validationName),
@@ -157,20 +158,23 @@ export default function Home() {
           <div className="container mx-auto px-4 md:px-6">
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-center text-foreground mb-16">{t.home.successStories}</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {testimonials.slice(0, 3).map((testimonial) => (
+              {testimonials.slice(0, 3).map((testimonial) => {
+                const tt = testimonialTranslations[testimonial.id];
+                return (
                 <Card key={testimonial.id} className="bg-card border-none shadow-md">
                   <CardContent className="p-8">
                     <div className="flex text-primary mb-4">
                       {[...Array(testimonial.rating)].map((_, i) => <Star key={i} size={18} fill="currentColor" />)}
                     </div>
-                    <p className="text-foreground/80 italic mb-6">"{testimonial.comment}"</p>
+                    <p className="text-foreground/80 italic mb-6">"{tt?.comment ?? testimonial.comment}"</p>
                     <div className="flex flex-col">
-                      <span className="font-bold text-foreground">{testimonial.clientName}</span>
-                      <span className="text-sm text-muted-foreground">{testimonial.country} • {testimonial.serviceUsed}</span>
+                      <span className="font-bold text-foreground">{tt?.clientName ?? testimonial.clientName}</span>
+                      <span className="text-sm text-muted-foreground">{tt?.country ?? testimonial.country} • {tt?.serviceUsed ?? testimonial.serviceUsed}</span>
                     </div>
                   </CardContent>
                 </Card>
-              ))}
+                );
+              })}
             </div>
           </div>
         </section>
