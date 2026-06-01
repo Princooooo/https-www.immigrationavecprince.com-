@@ -57,10 +57,12 @@ export default function Services() {
                     <p className="text-muted-foreground mb-8 flex-1 leading-relaxed">{translated?.description ?? service.description}</p>
 
                     <div className="space-y-4 mb-8">
-                      <div className="flex items-center gap-3 text-sm text-foreground">
-                        <Clock size={16} className="text-primary" />
-                        <span className="font-medium">{service.duration} {t.services.minuteSession}</span>
-                      </div>
+                      {service.id === 1 && (
+                        <div className="flex items-center gap-3 text-sm text-foreground">
+                          <Clock size={16} className="text-primary" />
+                          <span className="font-medium">{service.duration} {t.services.minuteSession}</span>
+                        </div>
+                      )}
                       <div className="flex items-center gap-3 text-sm text-foreground">
                         <Check size={16} className="text-primary" />
                         <span>{t.services.expertGuidance}</span>

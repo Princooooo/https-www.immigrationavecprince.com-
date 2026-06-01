@@ -154,9 +154,11 @@ export default function Book() {
                             {Number(service.price) === 0 ? t.book.free : formatFcfa(service.price)}
                           </span>
                         </div>
-                        <div className="flex items-center gap-2 text-sm text-muted-foreground mb-3">
-                          <Clock size={14} /> {service.duration} mins
-                        </div>
+                        {service.id === 1 && (
+                          <div className="flex items-center gap-2 text-sm text-muted-foreground mb-3">
+                            <Clock size={14} /> {service.duration} mins
+                          </div>
+                        )}
                         <p className="text-sm text-muted-foreground line-clamp-2">{tr?.description ?? service.description}</p>
                       </CardContent>
                     </Card>
@@ -177,7 +179,7 @@ export default function Book() {
               <h2 className="text-2xl font-serif font-bold mb-2">{t.book.chooseDatetime}</h2>
               {selectedService && (
                 <p className="text-muted-foreground mb-8">
-                  {t.book.booking} <span className="font-medium text-foreground">{selectedServiceName}</span> ({selectedService.duration} mins)
+                  {t.book.booking} <span className="font-medium text-foreground">{selectedServiceName}</span>{selectedService.id === 1 ? ` (${selectedService.duration} mins)` : ""}
                 </p>
               )}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-10">

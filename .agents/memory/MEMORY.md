@@ -1,1 +1,3 @@
 - [i18n content overrides](i18n-content-overrides.md) — services/FAQs/testimonials render bilingual via id-keyed override map; DB base must stay English so EN visitors never see FR on a lookup miss.
+- [Currency FCFA storage](currency-fcfa-storage.md) — prices are canonical FCFA, shown as-is, converted to CAD only at Stripe checkout; never reintroduce a display-side ×440 multiplier.
+- [Prod data sync](prod-data-sync.md) — service rows are data, not schema; Publish only syncs schema, so price/name changes reach prod only via Publish "overwrite data" (or are lost).

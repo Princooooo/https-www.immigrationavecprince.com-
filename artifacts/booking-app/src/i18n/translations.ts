@@ -89,14 +89,14 @@ export const faqsData = {
 
 export const servicesData = {
   en: {
-    1: { name: "Free Orientation Call", description: "A complimentary 15-minute call to discuss your study goals in Canada, understand your situation, and determine which services are the right fit for you." },
+    1: { name: "Orientation Call", description: "A 1-hour one-on-one call to discuss your study goals in Canada, understand your situation, and map out your immigration pathway." },
     2: { name: "Study Permit Only", description: "Complete support for your study permit application: document checklist, letter of explanation, and expert review before submitting to IRCC." },
     3: { name: "CAQ Only", description: "Support for obtaining your Quebec Acceptance Certificate (CAQ) — document preparation and submission." },
     4: { name: "Admission Only", description: "Help with your admission applications to Canadian institutions: school selection, document preparation, and submission." },
     5: { name: "Full Process Support", description: "Complete A-to-Z support: admission, CAQ, study permit, and planning — your entire Canadian immigration journey." },
   },
   fr: {
-    1: { name: "Appel d'orientation gratuit", description: "Un appel gratuit de 15 minutes pour discuter de vos objectifs d'études au Canada, comprendre votre situation et déterminer quels services vous conviennent le mieux." },
+    1: { name: "Appel d'orientation", description: "Un appel individuel d'une heure pour discuter de vos objectifs d'études au Canada, comprendre votre situation et tracer votre parcours d'immigration." },
     2: { name: "Permis d'études seulement", description: "Accompagnement complet pour votre demande de permis d'études : liste de documents, lettre d'explication et révision experte avant la soumission à IRCC." },
     3: { name: "CAQ seulement", description: "Accompagnement pour l'obtention de votre Certificat d'acceptation du Québec (CAQ) — préparation et soumission des documents." },
     4: { name: "Admission seulement", description: "Aide à vos demandes d'admission dans les établissements canadiens : sélection d'école, préparation et soumission du dossier." },
@@ -109,16 +109,16 @@ export const testimonialsData = {
     1: { clientName: "Aïssatou Ndiaye", country: "Senegal", serviceUsed: "Study Permit Review", comment: "I was so stressed about my study permit application. After the review session, I felt completely confident. My permit was approved in just 3 weeks! Worth every franc." },
     2: { clientName: "Mamadou Sow", country: "Senegal", serviceUsed: "Admission Assistance Package", comment: "I had no idea how Canadian admissions worked. The guidance was clear, professional, and genuinely helpful. I got accepted to my first-choice program at Concordia!" },
     3: { clientName: "Fatou Diop", country: "Senegal", serviceUsed: "CAQ Guidance Session", comment: "The CAQ process seemed so confusing at first. After my session, I had a clear checklist and timeline. My CAQ was approved without any issues. Highly recommend!" },
-    4: { clientName: "Ousmane Bâ", country: "Senegal", serviceUsed: "Personalized Consultation", comment: "Best investment I made for my Canadian journey. We covered everything — school selection, CAQ, study permit, and even work permit planning. I felt prepared and supported." },
-    5: { clientName: "Awa Faye", country: "Senegal", serviceUsed: "Free Orientation Call", comment: "I started with just the free call and it was incredibly informative. I got answers to questions I didn't even know I had. Booked the full consultation right after!" },
+    4: { clientName: "Ousmane Bâ", country: "Senegal", serviceUsed: "Full Process Support", comment: "Best investment I made for my Canadian journey. We covered everything — school selection, CAQ, study permit, and even work permit planning. I felt prepared and supported." },
+    5: { clientName: "Awa Faye", country: "Senegal", serviceUsed: "Orientation Call", comment: "I started with the orientation call and it was incredibly informative. I got answers to questions I didn't even know I had. Booked the full process support right after!" },
     6: { clientName: "Cheikh Guèye", country: "Senegal", serviceUsed: "Study Permit Review", comment: "My first application was refused. After the study permit review, we found exactly what went wrong. My second application was approved. Thank you for saving my Canadian dream!" },
   },
   fr: {
     1: { clientName: "Aïssatou Ndiaye", country: "Sénégal", serviceUsed: "Révision du permis d'études", comment: "J'étais tellement stressée par ma demande de permis d'études. Après la séance de révision, je me sentais parfaitement confiante. Mon permis a été approuvé en seulement 3 semaines ! Ça vaut chaque franc." },
     2: { clientName: "Mamadou Sow", country: "Sénégal", serviceUsed: "Forfait d'aide à l'admission", comment: "Je ne savais pas du tout comment fonctionnaient les admissions au Canada. L'accompagnement était clair, professionnel et vraiment utile. J'ai été admis à mon premier choix à Concordia !" },
     3: { clientName: "Fatou Diop", country: "Sénégal", serviceUsed: "Session de guidance CAQ", comment: "Le processus du CAQ me semblait si compliqué au début. Après ma séance, j'avais une liste claire et un calendrier précis. Mon CAQ a été approuvé sans aucun problème. Je recommande vivement !" },
-    4: { clientName: "Ousmane Bâ", country: "Sénégal", serviceUsed: "Consultation personnalisée", comment: "Le meilleur investissement pour mon projet canadien. Nous avons tout couvert — choix de l'école, CAQ, permis d'études et même le permis de travail. Je me suis senti préparé et soutenu." },
-    5: { clientName: "Awa Faye", country: "Sénégal", serviceUsed: "Appel d'orientation gratuit", comment: "J'ai commencé avec l'appel gratuit et c'était incroyablement instructif. J'ai eu des réponses à des questions que je ne savais même pas avoir. J'ai réservé la consultation complète juste après !" },
+    4: { clientName: "Ousmane Bâ", country: "Sénégal", serviceUsed: "Accompagnement toute la procédure", comment: "Le meilleur investissement pour mon projet canadien. Nous avons tout couvert — choix de l'école, CAQ, permis d'études et même le permis de travail. Je me suis senti préparé et soutenu." },
+    5: { clientName: "Awa Faye", country: "Sénégal", serviceUsed: "Appel d'orientation", comment: "J'ai commencé avec l'appel d'orientation et c'était incroyablement instructif. J'ai eu des réponses à des questions que je ne savais même pas avoir. J'ai réservé l'accompagnement complet juste après !" },
     6: { clientName: "Cheikh Guèye", country: "Sénégal", serviceUsed: "Révision du permis d'études", comment: "Ma première demande avait été refusée. Après la révision du permis d'études, nous avons identifié exactement ce qui n'allait pas. Ma deuxième demande a été approuvée. Merci d'avoir sauvé mon rêve canadien !" },
   },
 } as const;

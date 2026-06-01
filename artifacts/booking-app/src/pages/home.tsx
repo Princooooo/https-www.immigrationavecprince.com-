@@ -130,9 +130,11 @@ export default function Home() {
                       <h3 className="text-2xl font-serif font-bold mb-3">{translated?.name ?? service.name}</h3>
                       <p className="text-muted-foreground mb-6 flex-1">{translated?.description ?? service.description}</p>
                       <div className="flex items-center justify-between mb-8 pb-6 border-b border-border/50">
-                        <div className="flex items-center text-foreground font-medium gap-2">
-                          <Clock size={18} className="text-primary" /> {service.duration} mins
-                        </div>
+                        {service.id === 1 && (
+                          <div className="flex items-center text-foreground font-medium gap-2">
+                            <Clock size={18} className="text-primary" /> {service.duration} mins
+                          </div>
+                        )}
                         <div className="text-xl font-bold">{Number(service.price) === 0 ? t.book.free : formatFcfa(service.price)}</div>
                       </div>
                       <Button className="w-full group-hover:bg-primary group-hover:text-primary-foreground transition-colors" variant="outline" asChild>

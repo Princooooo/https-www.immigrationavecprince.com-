@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { formatFcfa } from "@/lib/utils";
 import { format } from "date-fns";
 import { Users, Calendar as CalendarIcon, CheckCircle, DollarSign, Clock, Lock, LogOut } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
@@ -164,7 +165,7 @@ function AdminDashboard({ token, onLogout }: { token: string; onLogout: () => vo
               <div className="p-3 bg-green-100 rounded-full text-green-600"><DollarSign size={24} /></div>
               <div>
                 <p className="text-sm font-medium text-muted-foreground">{t.admin.totalRevenue}</p>
-                <h3 className="text-2xl font-bold">${stats?.totalRevenue || 0}</h3>
+                <h3 className="text-2xl font-bold">{formatFcfa(stats?.totalRevenue || 0)}</h3>
               </div>
             </CardContent>
           </Card>
@@ -214,7 +215,7 @@ function AdminDashboard({ token, onLogout }: { token: string; onLogout: () => vo
                       </TableCell>
                       <TableCell>
                         <div className="font-medium">{apt.serviceName}</div>
-                        <div className="text-xs text-muted-foreground">${apt.servicePrice}</div>
+                        <div className="text-xs text-muted-foreground">{formatFcfa(apt.servicePrice ?? 0)}</div>
                       </TableCell>
                       <TableCell>
                         <div className="font-medium">{format(new Date(apt.date), 'MMM d, yyyy')}</div>
