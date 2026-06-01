@@ -14,6 +14,7 @@ import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { faqsData, servicesData } from "@/i18n/translations";
+import { formatFcfa } from "@/lib/utils";
 
 export default function Home() {
   const { t, language } = useLanguage();
@@ -131,7 +132,7 @@ export default function Home() {
                         <div className="flex items-center text-foreground font-medium gap-2">
                           <Clock size={18} className="text-primary" /> {service.duration} mins
                         </div>
-                        <div className="text-xl font-bold">${service.price}</div>
+                        <div className="text-xl font-bold">{Number(service.price) === 0 ? t.book.free : formatFcfa(service.price)}</div>
                       </div>
                       <Button className="w-full group-hover:bg-primary group-hover:text-primary-foreground transition-colors" variant="outline" asChild>
                         <Link href="/book">{t.home.bookSession}</Link>

@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { servicesData } from "@/i18n/translations";
+import { formatFcfa } from "@/lib/utils";
 
 export default function Services() {
   const { t, language } = useLanguage();
@@ -68,7 +69,7 @@ export default function Services() {
 
                     <div className="pt-6 border-t border-border/50 flex items-center justify-between">
                       <div className="text-3xl font-bold font-serif text-foreground">
-                        {Number(service.price) === 0 ? t.book.free : `$${service.price}`}
+                        {Number(service.price) === 0 ? t.book.free : formatFcfa(service.price)}
                       </div>
                       <Button asChild className="bg-secondary text-secondary-foreground hover:bg-secondary/90 px-6">
                         <Link href={`/book?service=${service.id}`}>{t.services.bookNow}</Link>

@@ -13,6 +13,7 @@ import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
 import { Check, ChevronRight, Clock, ArrowLeft, CreditCard, Lock } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
+import { formatFcfa } from "@/lib/utils";
 import { servicesData } from "@/i18n/translations";
 
 const timeSlots = ["09:00 AM", "10:00 AM", "11:00 AM", "01:00 PM", "02:00 PM", "03:00 PM", "04:00 PM"];
@@ -150,7 +151,7 @@ export default function Book() {
                         <div className="flex justify-between items-start mb-2">
                           <h3 className="font-bold font-serif text-lg">{tr?.name ?? service.name}</h3>
                           <span className="font-bold text-primary">
-                            {Number(service.price) === 0 ? t.book.free : `$${service.price} CAD`}
+                            {Number(service.price) === 0 ? t.book.free : formatFcfa(service.price)}
                           </span>
                         </div>
                         <div className="flex items-center gap-2 text-sm text-muted-foreground mb-3">
@@ -234,10 +235,15 @@ export default function Book() {
                     {selectedDate && format(selectedDate, 'MMMM d, yyyy')} at {selectedTime}
                   </p>
                 </div>
-                <div className="text-xl font-bold text-primary font-serif">
-                  {selectedService && Number(selectedService.price) === 0
-                    ? t.book.free
-                    : `$${selectedService?.price} CAD`}
+                <div className="text-right">
+                  <div className="text-xl font-bold text-primary font-serif">
+                    {selectedService && Number(selectedService.price) === 0
+                      ? t.book.free
+                      : formatFcfa(selectedService?.price ?? 0)}
+                  </div>
+                  {selectedService && Number(selectedService.price) > 0 && (
+                    <div className="text-xs text-muted-foreground mt-1">{t.book.paymentInCad}</div>
+                  )}
                 </div>
               </div>
 
