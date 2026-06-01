@@ -63,6 +63,16 @@ const CANONICAL_SERVICES: CanonicalService[] = [
     category: "consultation",
     isActive: true,
   },
+  {
+    id: 6,
+    name: "Visitor Visa",
+    description:
+      "Complete support for your Canadian visitor visa (TRV) application: document preparation, invitation letter guidance, and expert review before submitting to IRCC.",
+    duration: 60,
+    price: "150000.00",
+    category: "visitor-visa",
+    isActive: true,
+  },
 ];
 
 /**

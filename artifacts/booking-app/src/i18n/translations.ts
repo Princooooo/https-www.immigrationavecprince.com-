@@ -94,6 +94,7 @@ export const servicesData = {
     3: { name: "CAQ Only", description: "Support for obtaining your Quebec Acceptance Certificate (CAQ) — document preparation and submission." },
     4: { name: "Admission Only", description: "Help with your admission applications to Canadian institutions: school selection, document preparation, and submission." },
     5: { name: "Full Process Support", description: "Complete A-to-Z support: admission, CAQ, study permit, and planning — your entire Canadian immigration journey." },
+    6: { name: "Visitor Visa", description: "Complete support for your Canadian visitor visa (TRV) application: document preparation, invitation letter guidance, and expert review before submitting to IRCC." },
   },
   fr: {
     1: { name: "Appel d'orientation", description: "Un appel individuel d'une heure pour discuter de vos objectifs d'études au Canada, comprendre votre situation et tracer votre parcours d'immigration." },
@@ -101,6 +102,7 @@ export const servicesData = {
     3: { name: "CAQ seulement", description: "Accompagnement pour l'obtention de votre Certificat d'acceptation du Québec (CAQ) — préparation et soumission des documents." },
     4: { name: "Admission seulement", description: "Aide à vos demandes d'admission dans les établissements canadiens : sélection d'école, préparation et soumission du dossier." },
     5: { name: "Accompagnement toute la procédure", description: "Accompagnement complet de A à Z : admission, CAQ, permis d'études et planification — tout votre parcours d'immigration au Canada." },
+    6: { name: "Visa Visiteur", description: "Accompagnement complet pour votre demande de visa visiteur canadien (VRT) : préparation des documents, aide à la lettre d'invitation et révision experte avant la soumission à IRCC." },
   },
 } as const;
 
