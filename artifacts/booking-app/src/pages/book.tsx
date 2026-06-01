@@ -16,7 +16,17 @@ import { useLanguage } from "@/i18n/LanguageContext";
 import { formatFcfa } from "@/lib/utils";
 import { servicesData } from "@/i18n/translations";
 
-const timeSlots = ["09:00 AM", "10:00 AM", "11:00 AM", "01:00 PM", "02:00 PM", "03:00 PM", "04:00 PM"];
+// Availability in Senegal time (GMT): weekdays from 19:00 to midnight,
+// weekends (Sat/Sun) from 14:00 to midnight. The last slot starts at 23:00.
+function getTimeSlotsForDate(date: Date | undefined): string[] {
+  if (!date) return [];
+  const startHour = isWeekend(date) ? 14 : 19;
+  const slots: string[] = [];
+  for (let h = startHour; h <= 23; h++) {
+    slots.push(`${String(h).padStart(2, "0")}:00`);
+  }
+  return slots;
+}
 
 export default function Book() {
   const { t, language } = useLanguage();
@@ -205,8 +215,8 @@ export default function Book() {
                     <Calendar
                       mode="single"
                       selected={selectedDate}
-                      onSelect={setSelectedDate}
-                      disabled={(date) => isBefore(date, startOfToday()) || isWeekend(date)}
+                      onSelect={(date) => { setSelectedDate(date); setSelectedTime(null); }}
+                      disabled={(date) => isBefore(date, startOfToday())}
                       className="rounded-md"
                     />
                   </div>
@@ -214,18 +224,21 @@ export default function Book() {
                 <div>
                   <h3 className="font-medium mb-4">{t.book.availableTimes}</h3>
                   {selectedDate ? (
-                    <div className="grid grid-cols-2 gap-3">
-                      {timeSlots.map((time) => (
-                        <Button
-                          key={time}
-                          variant={selectedTime === time ? "default" : "outline"}
-                          className={`justify-start ${selectedTime === time ? 'border-primary' : ''}`}
-                          onClick={() => setSelectedTime(time)}
-                        >
-                          <Clock size={16} className="mr-2" /> {time}
-                        </Button>
-                      ))}
-                    </div>
+                    <>
+                      <p className="text-xs text-muted-foreground mb-3">{t.book.timezoneNote}</p>
+                      <div className="grid grid-cols-2 gap-3">
+                        {getTimeSlotsForDate(selectedDate).map((time) => (
+                          <Button
+                            key={time}
+                            variant={selectedTime === time ? "default" : "outline"}
+                            className={`justify-start ${selectedTime === time ? 'border-primary' : ''}`}
+                            onClick={() => setSelectedTime(time)}
+                          >
+                            <Clock size={16} className="mr-2" /> {time}
+                          </Button>
+                        ))}
+                      </div>
+                    </>
                   ) : (
                     <div className="h-full flex items-center justify-center text-muted-foreground bg-gray-50 rounded-xl border border-dashed p-6 text-center">
                       {t.book.selectDateFirst}

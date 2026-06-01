@@ -15,6 +15,41 @@ import {
 
 const router: IRouter = Router();
 
+/**
+ * Validates an orientation-call schedule against availability rules expressed in
+ * Senegal time (GMT/UTC+0). Returns an error message string when invalid, or
+ * null when the date/timeSlot pair is acceptable.
+ *
+ * Rules: hourly slots only ("HH:00"); weekdays (Mon-Fri) 19:00-23:00, weekends
+ * (Sat-Sun) 14:00-23:00; no dates in the past (GMT calendar day).
+ */
+function validateOrientationSchedule(date: string, timeSlot: string): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    return "Invalid date format";
+  }
+  const slotMatch = /^(\d{2}):00$/.exec(timeSlot);
+  if (!slotMatch) {
+    return "Invalid time slot";
+  }
+
+  const todayGmt = new Date().toISOString().slice(0, 10);
+  if (date < todayGmt) {
+    return "Cannot book a date in the past";
+  }
+
+  const day = new Date(`${date}T00:00:00Z`).getUTCDay(); // 0=Sun ... 6=Sat
+  const isWeekend = day === 0 || day === 6;
+  const startHour = isWeekend ? 14 : 19;
+  const hour = Number(slotMatch[1]);
+  if (hour < startHour || hour > 23) {
+    return isWeekend
+      ? "Weekend bookings are available from 14:00 to midnight (Senegal time)"
+      : "Weekday bookings are available from 19:00 to midnight (Senegal time)";
+  }
+
+  return null;
+}
+
 async function enrichAppointment(appt: typeof appointmentsTable.$inferSelect) {
   const [service] = await db
     .select()
@@ -64,6 +99,17 @@ router.post("/appointments", async (req, res): Promise<void> => {
   }
   const date = requiresSchedule ? parsed.data.date! : null;
   const timeSlot = requiresSchedule ? parsed.data.timeSlot! : null;
+
+  // Availability rules are expressed in Senegal time (GMT/UTC+0): weekdays
+  // (Mon-Fri) 19:00-23:00, weekends (Sat-Sun) 14:00-23:00, hourly slots only.
+  // Validate authoritatively so callers can't bypass the booking UI.
+  if (requiresSchedule) {
+    const scheduleError = validateOrientationSchedule(date!, timeSlot!);
+    if (scheduleError) {
+      res.status(400).json({ error: scheduleError });
+      return;
+    }
+  }
 
   const [appt] = await db
     .insert(appointmentsTable)
