@@ -1,0 +1,13 @@
+uploads = []
+
+[[generated]]
+id = "udSEZrrJl99fmyVwQ71xn"
+uri = "file://attached_assets/generated_images/prince_teaser_flyer.png"
+type = "image"
+title = "Prince teaser flyer"
+
+[[outputs]]
+id = "hAAuKbWuYcpCL7QkcMemm"
+uri = "file://attached_assets/generated_images/prince_teaser_flyer.png"
+type = "image"
+title = "Affiche teaser — Quelque chose se prépare"
