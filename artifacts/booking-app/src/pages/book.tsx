@@ -53,14 +53,30 @@ export default function Book() {
   const selectedServiceTranslated = selectedService ? (svcTranslations[selectedService.id] ?? null) : null;
   const selectedServiceName = selectedServiceTranslated?.name ?? selectedService?.name ?? "";
 
+  // Only the orientation call (id 1) is scheduled at a specific date/time.
+  // All other services skip the date & time step.
+  const needsScheduling = selectedServiceId === 1;
+  const flowSteps: { n: number; label: string }[] = needsScheduling
+    ? [
+        { n: 1, label: t.book.stepService },
+        { n: 2, label: t.book.stepDateTime },
+        { n: 3, label: t.book.stepDetails },
+      ]
+    : [
+        { n: 1, label: t.book.stepService },
+        { n: 3, label: t.book.stepDetails },
+      ];
+  const currentStepIndex = Math.max(0, flowSteps.findIndex((s) => s.n === step));
+
   const onSubmit = (data: z.infer<typeof clientSchema>) => {
-    if (!selectedServiceId || !selectedDate || !selectedTime) return;
+    if (!selectedServiceId) return;
+    if (needsScheduling && (!selectedDate || !selectedTime)) return;
 
     createAppointment.mutate({
       data: {
         serviceId: selectedServiceId,
-        date: format(selectedDate, 'yyyy-MM-dd'),
-        timeSlot: selectedTime,
+        date: needsScheduling && selectedDate ? format(selectedDate, 'yyyy-MM-dd') : undefined,
+        timeSlot: needsScheduling ? selectedTime ?? undefined : undefined,
         clientName: data.clientName,
         clientEmail: data.clientEmail,
         clientPhone: data.clientPhone,
@@ -89,7 +105,7 @@ export default function Book() {
   };
 
   const handleNextStep = () => {
-    if (step === 1 && selectedServiceId) setStep(2);
+    if (step === 1 && selectedServiceId) setStep(needsScheduling ? 2 : 3);
     if (step === 2 && selectedDate && selectedTime) setStep(3);
   };
 
@@ -109,27 +125,27 @@ export default function Book() {
         <div className="mb-12">
           <div className="flex items-center justify-between relative">
             <div className="absolute left-0 top-1/2 -translate-y-1/2 w-full h-1 bg-gray-200 -z-10"></div>
-            <div className="absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-primary -z-10 transition-all duration-300" style={{ width: `${((step - 1) / 2) * 100}%` }}></div>
-            {[1, 2, 3].map((num) => (
-              <div key={num} className={`w-10 h-10 rounded-full flex items-center justify-center font-bold border-2 bg-white transition-colors
-                ${step >= num ? 'border-primary text-primary' : 'border-gray-300 text-gray-400'}
-                ${step > num ? 'bg-primary text-white border-primary' : ''}
+            <div className="absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-primary -z-10 transition-all duration-300" style={{ width: `${flowSteps.length > 1 ? (currentStepIndex / (flowSteps.length - 1)) * 100 : 0}%` }}></div>
+            {flowSteps.map((s, idx) => (
+              <div key={s.n} className={`w-10 h-10 rounded-full flex items-center justify-center font-bold border-2 bg-white transition-colors
+                ${currentStepIndex >= idx ? 'border-primary text-primary' : 'border-gray-300 text-gray-400'}
+                ${currentStepIndex > idx ? 'bg-primary text-white border-primary' : ''}
               `}>
-                {step > num ? <Check size={18} /> : num}
+                {currentStepIndex > idx ? <Check size={18} /> : idx + 1}
               </div>
             ))}
           </div>
           <div className="flex justify-between mt-3 text-sm font-medium text-muted-foreground">
-            <span className={step >= 1 ? 'text-foreground' : ''}>{t.book.stepService}</span>
-            <span className={step >= 2 ? 'text-foreground' : ''}>{t.book.stepDateTime}</span>
-            <span className={step >= 3 ? 'text-foreground' : ''}>{t.book.stepDetails}</span>
+            {flowSteps.map((s, idx) => (
+              <span key={s.n} className={currentStepIndex >= idx ? 'text-foreground' : ''}>{s.label}</span>
+            ))}
           </div>
         </div>
 
         <div className="bg-white rounded-2xl shadow-sm border border-border p-6 md:p-10">
 
-          {step > 1 && (
-            <button onClick={() => setStep(step - 1)} className="mb-6 flex items-center gap-2 text-muted-foreground hover:text-foreground text-sm font-medium transition-colors">
+          {currentStepIndex > 0 && (
+            <button onClick={() => setStep(flowSteps[currentStepIndex - 1].n)} className="mb-6 flex items-center gap-2 text-muted-foreground hover:text-foreground text-sm font-medium transition-colors">
               <ArrowLeft size={16} /> {t.book.back}
             </button>
           )}
@@ -233,9 +249,11 @@ export default function Book() {
               <div className="bg-gray-50 p-4 rounded-lg mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4 border">
                 <div>
                   <h4 className="font-bold text-foreground">{selectedServiceName}</h4>
-                  <p className="text-sm text-muted-foreground">
-                    {selectedDate && format(selectedDate, 'MMMM d, yyyy')} at {selectedTime}
-                  </p>
+                  {needsScheduling && selectedDate && (
+                    <p className="text-sm text-muted-foreground">
+                      {format(selectedDate, 'MMMM d, yyyy')} at {selectedTime}
+                    </p>
+                  )}
                 </div>
                 <div className="text-right">
                   <div className="text-xl font-bold text-primary font-serif">

@@ -296,7 +296,7 @@ components:
 
     Appointment:
       type: object
-      required: [id, clientName, clientEmail, clientPhone, serviceId, date, timeSlot, status, notes, createdAt]
+      required: [id, clientName, clientEmail, clientPhone, serviceId, status, notes, createdAt]
       properties:
         id:
           type: integer
@@ -313,9 +313,9 @@ components:
         servicePrice:
           type: ["number", "null"]
         date:
-          type: string
+          type: ["string", "null"]
         timeSlot:
-          type: string
+          type: ["string", "null"]
         status:
           type: string
           enum: [pending, confirmed, completed, cancelled]
@@ -328,7 +328,7 @@ components:
 
     AppointmentInput:
       type: object
-      required: [clientName, clientEmail, clientPhone, serviceId, date, timeSlot]
+      required: [clientName, clientEmail, clientPhone, serviceId]
       properties:
         clientName:
           type: string

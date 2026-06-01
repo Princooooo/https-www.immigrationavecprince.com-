@@ -41,8 +41,10 @@ export interface Appointment {
   serviceName?: string | null;
   /** @nullable */
   servicePrice?: number | null;
-  date: string;
-  timeSlot: string;
+  /** @nullable */
+  date?: string | null;
+  /** @nullable */
+  timeSlot?: string | null;
   status: AppointmentStatus;
   /** @nullable */
   notes: string | null;
@@ -56,8 +58,8 @@ export interface AppointmentInput {
   clientEmail: string;
   clientPhone: string;
   serviceId: number;
-  date: string;
-  timeSlot: string;
+  date?: string;
+  timeSlot?: string;
   notes?: string;
 }
 

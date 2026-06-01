@@ -218,8 +218,14 @@ function AdminDashboard({ token, onLogout }: { token: string; onLogout: () => vo
                         <div className="text-xs text-muted-foreground">{formatFcfa(apt.servicePrice ?? 0)}</div>
                       </TableCell>
                       <TableCell>
-                        <div className="font-medium">{format(new Date(apt.date), 'MMM d, yyyy')}</div>
-                        <div className="text-sm text-muted-foreground">{apt.timeSlot}</div>
+                        {apt.date ? (
+                          <>
+                            <div className="font-medium">{format(new Date(apt.date), 'MMM d, yyyy')}</div>
+                            <div className="text-sm text-muted-foreground">{apt.timeSlot}</div>
+                          </>
+                        ) : (
+                          <span className="text-sm text-muted-foreground">—</span>
+                        )}
                       </TableCell>
                       <TableCell>{getStatusBadge(apt.status)}</TableCell>
                       <TableCell className="text-right pr-6">

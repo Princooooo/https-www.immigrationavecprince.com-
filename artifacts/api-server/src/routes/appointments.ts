@@ -55,6 +55,16 @@ router.post("/appointments", async (req, res): Promise<void> => {
     return;
   }
 
+  // Only the orientation call (service id 1) is scheduled. Enforce the
+  // both-or-neither invariant server-side regardless of caller.
+  const requiresSchedule = parsed.data.serviceId === 1;
+  if (requiresSchedule && (!parsed.data.date || !parsed.data.timeSlot)) {
+    res.status(400).json({ error: "date and timeSlot are required for the orientation call" });
+    return;
+  }
+  const date = requiresSchedule ? parsed.data.date! : null;
+  const timeSlot = requiresSchedule ? parsed.data.timeSlot! : null;
+
   const [appt] = await db
     .insert(appointmentsTable)
     .values({
@@ -62,8 +72,8 @@ router.post("/appointments", async (req, res): Promise<void> => {
       clientEmail: parsed.data.clientEmail,
       clientPhone: parsed.data.clientPhone,
       serviceId: parsed.data.serviceId,
-      date: parsed.data.date,
-      timeSlot: parsed.data.timeSlot,
+      date,
+      timeSlot,
       notes: parsed.data.notes ?? null,
       status: "pending",
       paymentStatus: "unpaid",

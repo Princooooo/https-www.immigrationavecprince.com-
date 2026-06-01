@@ -50,13 +50,15 @@ export default function BookSuccess() {
                   <p className="font-semibold">{appointment.serviceName}</p>
                 </div>
               </div>
-              <div className="flex items-start gap-3">
-                <Calendar className="w-5 h-5 text-primary mt-0.5 shrink-0" />
-                <div>
-                  <p className="text-sm text-muted-foreground">{t.bookSuccess.labelDateTime}</p>
-                  <p className="font-semibold">{appointment.date} at {appointment.timeSlot}</p>
+              {appointment.date && (
+                <div className="flex items-start gap-3">
+                  <Calendar className="w-5 h-5 text-primary mt-0.5 shrink-0" />
+                  <div>
+                    <p className="text-sm text-muted-foreground">{t.bookSuccess.labelDateTime}</p>
+                    <p className="font-semibold">{appointment.date} at {appointment.timeSlot}</p>
+                  </div>
                 </div>
-              </div>
+              )}
               <div className="flex items-start gap-3">
                 <Mail className="w-5 h-5 text-primary mt-0.5 shrink-0" />
                 <div>
