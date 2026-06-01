@@ -32,9 +32,9 @@ export function Layout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-[100dvh] flex flex-col bg-background text-foreground">
       <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container mx-auto px-4 md:px-6 h-20 flex items-center justify-between">
+        <div className="container mx-auto px-4 md:px-6 h-24 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-3">
-            <img src="/logo.jpeg" alt="Prince Conseiller en Immigration" className="h-14 w-auto object-contain" />
+            <img src="/logo.jpeg" alt="Prince Conseiller en Immigration" className="h-20 w-auto object-contain" />
           </Link>
           <nav className="hidden md:flex gap-8 items-center font-medium">
             <Link href="/" className="hover:text-primary transition-colors">{t.nav.home}</Link>
