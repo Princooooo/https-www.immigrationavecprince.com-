@@ -269,14 +269,16 @@ export default function Book() {
                   )}
                 </div>
                 <div className="text-right">
-                  <div className="text-xl font-bold text-primary font-serif">
-                    {selectedService && Number(selectedService.price) === 0
-                      ? t.book.free
-                      : formatFcfa(selectedService?.price ?? 0)}
+                  <div className="flex items-baseline justify-end gap-2 flex-wrap">
+                    {selectedService && Number(selectedService.price) > 0 && (
+                      <span className="text-xs text-muted-foreground">{t.book.paymentInCad}</span>
+                    )}
+                    <span className="text-xl font-bold text-primary font-serif">
+                      {selectedService && Number(selectedService.price) === 0
+                        ? t.book.free
+                        : formatFcfa(selectedService?.price ?? 0)}
+                    </span>
                   </div>
-                  {selectedService && Number(selectedService.price) > 0 && (
-                    <div className="text-xs text-muted-foreground mt-1">{t.book.paymentInCad}</div>
-                  )}
                 </div>
               </div>
 
