@@ -19,7 +19,7 @@ const CANONICAL_SERVICES: CanonicalService[] = [
     description:
       "A 1-hour one-on-one call to discuss your study goals in Canada, understand your situation, and map out your immigration pathway.",
     duration: 60,
-    price: "5000.00",
+    price: "10000.00",
     category: "orientation",
     isActive: true,
   },
