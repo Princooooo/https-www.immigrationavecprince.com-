@@ -135,7 +135,7 @@ export default function Home() {
                             <Clock size={18} className="text-primary" /> {service.duration} mins
                           </div>
                         )}
-                        <div className="text-xl font-bold">{Number(service.price) === 0 ? t.book.free : formatFcfa(service.price)}</div>
+                        <div className="text-xl font-bold whitespace-nowrap">{Number(service.price) === 0 ? t.book.free : formatFcfa(service.price)}</div>
                       </div>
                       <Button className="w-full group-hover:bg-primary group-hover:text-primary-foreground transition-colors" variant="outline" asChild>
                         <Link href="/book">{t.home.bookSession}</Link>

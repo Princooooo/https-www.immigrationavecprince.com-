@@ -176,7 +176,7 @@ export default function Book() {
                       <CardContent className="p-6">
                         <div className="flex justify-between items-start mb-2">
                           <h3 className="font-bold font-serif text-lg">{tr?.name ?? service.name}</h3>
-                          <span className="font-bold text-primary">
+                          <span className="font-bold text-primary whitespace-nowrap pl-3">
                             {Number(service.price) === 0 ? t.book.free : formatFcfa(service.price)}
                           </span>
                         </div>

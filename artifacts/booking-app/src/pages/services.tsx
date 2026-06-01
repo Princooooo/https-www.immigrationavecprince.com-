@@ -70,7 +70,7 @@ export default function Services() {
                     </div>
 
                     <div className="pt-6 border-t border-border/50 flex items-center justify-between">
-                      <div className="text-3xl font-bold font-serif text-foreground">
+                      <div className="text-3xl font-bold font-serif text-foreground whitespace-nowrap">
                         {Number(service.price) === 0 ? t.book.free : formatFcfa(service.price)}
                       </div>
                       <Button asChild className="bg-secondary text-secondary-foreground hover:bg-secondary/90 px-6">
