@@ -1,5 +1,6 @@
 import app from "./app";
 import { logger } from "./lib/logger";
+import { seedServices } from "./lib/seed";
 
 const rawPort = process.env["PORT"];
 
@@ -15,11 +16,28 @@ if (Number.isNaN(port) || port <= 0) {
   throw new Error(`Invalid PORT value: "${rawPort}"`);
 }
 
-app.listen(port, (err) => {
-  if (err) {
-    logger.error({ err }, "Error listening on port");
+async function start(): Promise<void> {
+  try {
+    // The service catalogue (prices in FCFA) must match code before we serve
+    // traffic; starting with stale rows would show wrong prices and undercharge
+    // via Stripe. Treat a seed failure as fatal so a deploy cannot run stale.
+    await seedServices();
+  } catch (err) {
+    logger.error(
+      { err },
+      "Failed to seed service catalogue; refusing to start",
+    );
     process.exit(1);
   }
 
-  logger.info({ port }, "Server listening");
-});
+  app.listen(port, (err) => {
+    if (err) {
+      logger.error({ err }, "Error listening on port");
+      process.exit(1);
+    }
+
+    logger.info({ port }, "Server listening");
+  });
+}
+
+void start();
