@@ -17,6 +17,14 @@ the user's Yahoo address you must go through Yahoo's own SMTP.
 must enable 2-step verification and generate an *app password* (16 chars) in Yahoo
 account security; that is what goes in `YAHOO_APP_PASSWORD`.
 
+**Auth-failure gotcha:** a wrong/mistyped app password yields nodemailer EAUTH
+`535 5.7.0 (#AUTH005) Too many bad auth attempts.` Yahoo then *throttles* further
+logins for a while, so do NOT retry in a loop — each failed send compounds the
+block. Fix the credential (regenerate app password, strip spaces, confirm
+YAHOO_EMAIL matches the account, 2-step ON), wait ~15-30 min, then retry once.
+Agent bash/code_execution tools do NOT receive secret values (always read false),
+so SMTP can only be verified by triggering a real send and reading server logs.
+
 **esbuild:** `nodemailer` is in `build.mjs` `external` (loaded from node_modules at
 runtime). `pdf-lib` (used for the PDF) is bundled — chosen over pdfkit because
 pdfkit needs external .afm font files that don't bundle cleanly.
