@@ -13,6 +13,7 @@ import {
   DeleteAppointmentParams,
 } from "@workspace/api-zod";
 import { requireAdminAuth } from "../middlewares/admin-auth";
+import { sendBookingReceivedEmail, sendConfirmationEmail } from "../lib/email";
 
 const router: IRouter = Router();
 
@@ -135,6 +136,14 @@ router.post("/appointments", async (req, res): Promise<void> => {
     .returning();
 
   const enriched = await enrichAppointment(appt);
+
+  // Acknowledge paid bookings by email right away (payment still pending). Free
+  // orientation calls instead get a full confirmation from the free-checkout
+  // path once they are marked confirmed, so they are skipped here.
+  if ((enriched.servicePrice ?? 0) > 0) {
+    void sendBookingReceivedEmail(enriched);
+  }
+
   res.status(201).json(GetAppointmentResponse.parse(enriched));
 });
 
@@ -174,6 +183,16 @@ router.patch("/appointments/:id", requireAdminAuth, async (req, res): Promise<vo
     return;
   }
 
+  const [existing] = await db
+    .select()
+    .from(appointmentsTable)
+    .where(eq(appointmentsTable.id, params.data.id));
+
+  if (!existing) {
+    res.status(404).json({ error: "Appointment not found" });
+    return;
+  }
+
   const updateData: Record<string, unknown> = {};
   if (parsed.data.status !== undefined) updateData.status = parsed.data.status;
   if (parsed.data.paymentStatus !== undefined) updateData.paymentStatus = parsed.data.paymentStatus;
@@ -185,12 +204,17 @@ router.patch("/appointments/:id", requireAdminAuth, async (req, res): Promise<vo
     .where(eq(appointmentsTable.id, params.data.id))
     .returning();
 
-  if (!appt) {
-    res.status(404).json({ error: "Appointment not found" });
-    return;
+  const enriched = await enrichAppointment(appt);
+
+  // Send the confirmation email (with PDF) only the first time the appointment
+  // transitions into a paid/confirmed state, so later edits (notes, etc.) don't
+  // re-send it. Covers both Wave (admin marks paid) and Stripe (admin confirms).
+  const becamePaid = appt.paymentStatus === "paid" && existing.paymentStatus !== "paid";
+  const becameConfirmed = appt.status === "confirmed" && existing.status !== "confirmed";
+  if (becamePaid || becameConfirmed) {
+    void sendConfirmationEmail(enriched);
   }
 
-  const enriched = await enrichAppointment(appt);
   res.json(UpdateAppointmentResponse.parse(enriched));
 });
 

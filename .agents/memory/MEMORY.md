@@ -4,3 +4,4 @@
 - [Scheduling invariant](scheduling-invariant.md) — only orientation call (service id 1) has a date/time; date+timeSlot nullable & both-or-neither, enforced server-side too.
 - [Wave payment flow](wave-payment-flow.md) — Wave is a manual FCFA flow; fixed merchant link can't carry amount/appointmentId; admin confirms via "mark paid" → paymentStatus.
 - [Appointment route auth](appointment-route-auth.md) — list/patch/delete need requireAdminAuth; POST + GET-by-id stay public for booking/success; admin client auto-attaches bearer.
+- [Client email confirmations](email-confirmations.md) — Yahoo SMTP (app password, no connector), pdf-lib PDF; confirmation send-once via atomic confirmation_email_sent_at claim.

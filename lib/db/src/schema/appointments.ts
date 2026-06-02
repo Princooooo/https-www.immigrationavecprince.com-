@@ -14,9 +14,16 @@ export const appointmentsTable = pgTable("appointments", {
   notes: text("notes"),
   paymentStatus: text("payment_status"),
   paymentMethod: text("payment_method"),
+  // Set the moment a confirmation email is dispatched, used as an atomic guard so
+  // exactly one confirmation (with PDF) is ever sent per appointment.
+  confirmationEmailSentAt: timestamp("confirmation_email_sent_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
-export const insertAppointmentSchema = createInsertSchema(appointmentsTable).omit({ id: true, createdAt: true });
+export const insertAppointmentSchema = createInsertSchema(appointmentsTable).omit({
+  id: true,
+  createdAt: true,
+  confirmationEmailSentAt: true,
+});
 export type InsertAppointment = z.infer<typeof insertAppointmentSchema>;
 export type Appointment = typeof appointmentsTable.$inferSelect;

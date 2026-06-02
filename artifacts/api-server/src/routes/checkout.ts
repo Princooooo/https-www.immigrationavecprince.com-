@@ -3,6 +3,7 @@ import Stripe from "stripe";
 import { db, appointmentsTable, servicesTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { CreateCheckoutSessionBody } from "@workspace/api-zod";
+import { sendConfirmationEmail } from "../lib/email";
 
 const router: IRouter = Router();
 
@@ -58,6 +59,18 @@ router.post("/checkout/session", async (req, res) => {
       .update(appointmentsTable)
       .set({ status: "confirmed" })
       .where(eq(appointmentsTable.id, appointmentId));
+    // Free orientation call is confirmed immediately — send the confirmation
+    // email with the PDF attached.
+    void sendConfirmationEmail({
+      id: appointment.id,
+      clientName: appointment.clientName,
+      clientEmail: appointment.clientEmail,
+      serviceName: service.name,
+      servicePrice: Number(service.price),
+      date: appointment.date,
+      timeSlot: appointment.timeSlot,
+      paymentMethod: appointment.paymentMethod,
+    });
     return res.json({ url: null, isFree: true });
   }
 
