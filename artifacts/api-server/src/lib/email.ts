@@ -8,6 +8,8 @@ import { logger } from "./logger";
 const BUSINESS_NAME = "Prince — Conseiller en Immigration";
 // Replies go to the consultant's mailbox even though we send via Gmail.
 const REPLY_TO = "immigrationavecprince@yahoo.com";
+// New-booking alerts are sent to the consultant's own inbox (phone notification).
+const ADMIN_NOTIFY_EMAIL = "immigrationavecprince@yahoo.com";
 const GMAIL_CONNECTOR = "google-mail";
 const BRAND = rgb(0.78, 0.063, 0.18);
 const INK = rgb(0.1, 0.1, 0.12);
@@ -17,6 +19,7 @@ export interface AppointmentEmailData {
   id: number;
   clientName: string;
   clientEmail: string;
+  clientPhone?: string | null;
   serviceName: string | null;
   servicePrice: number | null;
   date: string | null;
@@ -182,6 +185,10 @@ async function sendMail(options: {
 }
 
 function emailShell(bodyFr: string, bodyEn: string): string {
+  const footer = bodyEn
+    ? `<hr style="border:none;border-top:1px solid #eee;margin:24px 0" />
+      <div style="color:#6b6b72;font-size:13px">${bodyEn}</div>`
+    : "";
   return `
   <div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;color:#1a1a1f">
     <div style="background:#c81030;padding:20px 24px;border-radius:12px 12px 0 0">
@@ -189,8 +196,7 @@ function emailShell(bodyFr: string, bodyEn: string): string {
     </div>
     <div style="border:1px solid #eee;border-top:none;border-radius:0 0 12px 12px;padding:24px">
       ${bodyFr}
-      <hr style="border:none;border-top:1px solid #eee;margin:24px 0" />
-      <div style="color:#6b6b72;font-size:13px">${bodyEn}</div>
+      ${footer}
     </div>
   </div>`;
 }
@@ -247,6 +253,43 @@ async function sendBookingReceivedEmailInner(data: AppointmentEmailData): Promis
     subject: "Votre demande de rendez-vous / Your booking request",
     html: emailShell(bodyFr, bodyEn),
   });
+}
+
+/**
+ * Notifies the consultant of every new booking (free or paid) so they get an
+ * instant alert on their phone via their email app. Never throws
+ * (safe for fire-and-forget callers).
+ */
+export async function sendAdminBookingNotification(data: AppointmentEmailData): Promise<void> {
+  try {
+    const schedule = scheduleLine(data);
+    const rows: Array<[string, string]> = [
+      ["Client", data.clientName],
+      ["Email", data.clientEmail],
+      ["Téléphone", data.clientPhone ?? "—"],
+      ["Service", data.serviceName ?? "—"],
+      ...(schedule ? [["Date & heure", schedule] as [string, string]] : []),
+      ["Montant", formatFcfa(data.servicePrice)],
+      ["Paiement", data.paymentMethod === "wave" ? "Wave" : "Carte"],
+    ];
+    const table = `<table style="width:100%;border-collapse:collapse;margin:16px 0">${rows
+      .map(
+        ([k, v]) =>
+          `<tr><td style="padding:6px 0;color:#6b6b72;font-size:14px">${k}</td><td style="padding:6px 0;text-align:right;font-weight:bold;font-size:14px">${v}</td></tr>`,
+      )
+      .join("")}</table>`;
+    const bodyFr = `
+      <p style="font-size:16px">Nouvelle réservation reçue 🎉</p>
+      ${table}
+      <p style="font-size:14px;color:#6b6b72">Connectez-vous à l'espace admin pour confirmer le paiement.</p>`;
+    await sendMail({
+      to: ADMIN_NOTIFY_EMAIL,
+      subject: `Nouvelle réservation — ${data.clientName} (${data.serviceName ?? "service"})`,
+      html: emailShell(bodyFr, ""),
+    });
+  } catch (err) {
+    logger.error({ err, appointmentId: data.id }, "Failed to send admin booking notification");
+  }
 }
 
 /**

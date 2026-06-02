@@ -13,7 +13,11 @@ import {
   DeleteAppointmentParams,
 } from "@workspace/api-zod";
 import { requireAdminAuth } from "../middlewares/admin-auth";
-import { sendBookingReceivedEmail, sendConfirmationEmail } from "../lib/email";
+import {
+  sendBookingReceivedEmail,
+  sendConfirmationEmail,
+  sendAdminBookingNotification,
+} from "../lib/email";
 
 const router: IRouter = Router();
 
@@ -136,6 +140,10 @@ router.post("/appointments", async (req, res): Promise<void> => {
     .returning();
 
   const enriched = await enrichAppointment(appt);
+
+  // Alert the consultant of every new booking (free or paid) so they get an
+  // instant notification on their phone via their email app.
+  void sendAdminBookingNotification(enriched);
 
   // Acknowledge paid bookings by email right away (payment still pending). Free
   // orientation calls instead get a full confirmation from the free-checkout
