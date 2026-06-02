@@ -1,10 +1,14 @@
-import nodemailer from "nodemailer";
+import MailComposer from "nodemailer/lib/mail-composer/index.js";
+import { ReplitConnectors } from "@replit/connectors-sdk";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { db, appointmentsTable } from "@workspace/db";
 import { and, eq, isNull } from "drizzle-orm";
 import { logger } from "./logger";
 
 const BUSINESS_NAME = "Prince — Conseiller en Immigration";
+// Replies go to the consultant's mailbox even though we send via Gmail.
+const REPLY_TO = "immigrationavecprince@yahoo.com";
+const GMAIL_CONNECTOR = "google-mail";
 const BRAND = rgb(0.78, 0.063, 0.18);
 const INK = rgb(0.1, 0.1, 0.12);
 const MUTED = rgb(0.42, 0.42, 0.46);
@@ -20,26 +24,28 @@ export interface AppointmentEmailData {
   paymentMethod: string | null;
 }
 
-function getMailConfig(): { user: string; pass: string } | null {
-  const user = process.env.YAHOO_EMAIL;
-  const pass = process.env.YAHOO_APP_PASSWORD;
-  if (!user || !pass) return null;
-  return { user, pass };
-}
-
 export function isEmailConfigured(): boolean {
-  return getMailConfig() !== null;
+  return Boolean(process.env.REPLIT_CONNECTORS_HOSTNAME);
 }
 
-function getTransporter() {
-  const config = getMailConfig();
-  if (!config) return null;
-  return nodemailer.createTransport({
-    host: "smtp.mail.yahoo.com",
-    port: 465,
-    secure: true,
-    auth: { user: config.user, pass: config.pass },
+let cachedFromAddress: string | null = null;
+
+/** Resolves the connected Gmail address (cached); used as the From sender. */
+async function getFromAddress(): Promise<string> {
+  if (cachedFromAddress) return cachedFromAddress;
+  const connectors = new ReplitConnectors();
+  const res = await connectors.proxy(GMAIL_CONNECTOR, "/gmail/v1/users/me/profile", {
+    method: "GET",
   });
+  if (!res.ok) {
+    throw new Error(`Gmail profile lookup failed: ${res.status}`);
+  }
+  const profile = (await res.json()) as { emailAddress?: string };
+  if (!profile.emailAddress) {
+    throw new Error("Gmail profile returned no emailAddress");
+  }
+  cachedFromAddress = profile.emailAddress;
+  return cachedFromAddress;
 }
 
 function formatFcfa(amount: number | null): string {
@@ -115,14 +121,40 @@ async function buildConfirmationPdf(data: AppointmentEmailData): Promise<Buffer>
   return Buffer.from(bytes);
 }
 
-function fromHeader(user: string): string {
-  return `${BUSINESS_NAME} <${user}>`;
+function toBase64Url(buf: Buffer): string {
+  return buf.toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+/** Builds a raw RFC 822 message (with optional attachments) for the Gmail API. */
+function buildRawMessage(options: {
+  from: string;
+  to: string;
+  subject: string;
+  html: string;
+  attachments?: Array<{ filename: string; content: Buffer; contentType: string }>;
+}): Promise<string> {
+  return new Promise((resolve, reject) => {
+    new MailComposer({
+      from: options.from,
+      to: options.to,
+      replyTo: REPLY_TO,
+      subject: options.subject,
+      html: options.html,
+      attachments: options.attachments,
+    })
+      .compile()
+      .build((err, message) => {
+        if (err) reject(err);
+        else resolve(toBase64Url(message));
+      });
+  });
 }
 
 /**
- * Sends one email. Throws on SMTP failure so callers can react (e.g. roll back a
- * dedupe claim). When credentials are absent it is a no-op so bookings still work
- * before the mailbox is configured. Recipient address is never logged (PII).
+ * Sends one email through the connected Gmail account (Replit connector, OAuth —
+ * no SMTP password). Throws on failure so callers can react (e.g. roll back a
+ * dedupe claim). When the connector is unavailable it is a no-op so bookings
+ * still work. Recipient address is never logged (PII).
  */
 async function sendMail(options: {
   to: string;
@@ -130,19 +162,22 @@ async function sendMail(options: {
   html: string;
   attachments?: Array<{ filename: string; content: Buffer; contentType: string }>;
 }): Promise<void> {
-  const transporter = getTransporter();
-  const config = getMailConfig();
-  if (!transporter || !config) {
-    logger.warn("Email not configured (YAHOO_EMAIL / YAHOO_APP_PASSWORD missing); skipping send");
+  if (!isEmailConfigured()) {
+    logger.warn("Email not configured (Gmail connector unavailable); skipping send");
     return;
   }
-  await transporter.sendMail({
-    from: fromHeader(config.user),
-    to: options.to,
-    subject: options.subject,
-    html: options.html,
-    attachments: options.attachments,
+  const from = `${BUSINESS_NAME} <${await getFromAddress()}>`;
+  const raw = await buildRawMessage({ ...options, from });
+  const connectors = new ReplitConnectors();
+  const res = await connectors.proxy(GMAIL_CONNECTOR, "/gmail/v1/users/me/messages/send", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ raw }),
   });
+  if (!res.ok) {
+    const detail = await res.text().catch(() => "");
+    throw new Error(`Gmail send failed: ${res.status} ${detail}`);
+  }
   logger.info({ subject: options.subject }, "Email sent");
 }
 
@@ -249,12 +284,19 @@ export async function sendConfirmationEmail(data: AppointmentEmailData): Promise
     try {
       await sendConfirmationEmailInner(data);
     } catch (err) {
-      // Roll back so the confirmation can be retried by a future trigger.
+      // Roll back so the confirmation can be retried by a future trigger. If the
+      // rollback itself fails the claim stays set and retries are suppressed, so
+      // surface it loudly rather than swallowing it.
       await db
         .update(appointmentsTable)
         .set({ confirmationEmailSentAt: null })
         .where(eq(appointmentsTable.id, data.id))
-        .catch(() => undefined);
+        .catch((rollbackErr) =>
+          logger.error(
+            { err: rollbackErr, appointmentId: data.id },
+            "Failed to roll back confirmation claim; future retries are suppressed",
+          ),
+        );
       logger.error({ err, appointmentId: data.id }, "Failed to send confirmation email");
     }
   } catch (err) {

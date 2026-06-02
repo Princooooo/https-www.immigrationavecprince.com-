@@ -1,33 +1,37 @@
 ---
 name: Client email confirmations
-description: How booking confirmation emails + PDF are sent, why Yahoo SMTP, and the send-once dedupe rule.
+description: How booking confirmation emails + PDF are sent via Gmail connector, the send-once dedupe rule, and the abandoned Yahoo SMTP attempt.
 ---
 
 # Client confirmation emails
 
-The app sends client emails from the consultant's **Yahoo** mailbox. Yahoo has no
-Replit integration/connector, so it uses **SMTP** (`smtp.mail.yahoo.com:465`,
-secure) via `nodemailer` with secrets `YAHOO_EMAIL` + `YAHOO_APP_PASSWORD`.
+The app sends client emails through the consultant's **Gmail** account via the
+**Replit Gmail connector** (`google-mail`, OAuth — no password). Transport is the
+Gmail REST API: build a raw RFC 822 message with `nodemailer`'s `MailComposer`,
+base64url-encode it, and POST `{raw}` to
+`/gmail/v1/users/me/messages/send` through `connectors.proxy(...)`
+(`@replit/connectors-sdk`). The proxy returns a fetch-style `Response` (check
+`res.ok`, call `.json()`/`.text()` yourself). From = `"<BUSINESS_NAME> <gmail>"`
+(gmail address fetched once from `/gmail/v1/users/me/profile`); Reply-To is the
+consultant's Yahoo so client replies land in their mailbox.
 
-**Why SMTP, not Resend/SendGrid:** those services cannot send *from* a `@yahoo.com`
-address (no domain control → SPF/DKIM fail → spam/rejected). To genuinely send as
-the user's Yahoo address you must go through Yahoo's own SMTP.
+**Why Gmail, not Yahoo SMTP:** Yahoo SMTP was attempted first and abandoned — the
+user's Yahoo account does not expose the "app password" option, and the normal
+password fails with `535 5.7.0 (#AUTH005) Too many bad auth attempts` (which then
+*throttles* further logins, so never retry SMTP auth in a loop). Gmail connector
+is one-click OAuth and avoids passwords entirely. The `YAHOO_EMAIL` /
+`YAHOO_APP_PASSWORD` secrets are now unused (can be deleted).
 
-**Yahoo app password:** the normal Yahoo password does NOT work for SMTP. The user
-must enable 2-step verification and generate an *app password* (16 chars) in Yahoo
-account security; that is what goes in `YAHOO_APP_PASSWORD`.
+**`isEmailConfigured()`** gates on `process.env.REPLIT_CONNECTORS_HOSTNAME` (present
+in both dev and prod when connectors are available). Agent bash/code_execution do
+NOT receive secret values, so email can only be verified by triggering a real send
+and reading server logs (look for `INFO ... "Email sent"`).
 
-**Auth-failure gotcha:** a wrong/mistyped app password yields nodemailer EAUTH
-`535 5.7.0 (#AUTH005) Too many bad auth attempts.` Yahoo then *throttles* further
-logins for a while, so do NOT retry in a loop — each failed send compounds the
-block. Fix the credential (regenerate app password, strip spaces, confirm
-YAHOO_EMAIL matches the account, 2-step ON), wait ~15-30 min, then retry once.
-Agent bash/code_execution tools do NOT receive secret values (always read false),
-so SMTP can only be verified by triggering a real send and reading server logs.
-
-**esbuild:** `nodemailer` is in `build.mjs` `external` (loaded from node_modules at
-runtime). `pdf-lib` (used for the PDF) is bundled — chosen over pdfkit because
-pdfkit needs external .afm font files that don't bundle cleanly.
+**esbuild gotcha:** `nodemailer` is in `build.mjs` `external` (loaded from
+node_modules at runtime), which also externalizes its subpaths. Import MailComposer
+as `nodemailer/lib/mail-composer/index.js` (the **`/index.js`** is required) — the
+bare directory specifier crashes the ESM runtime with
+`ERR_UNSUPPORTED_DIR_IMPORT`. `@replit/connectors-sdk` and `pdf-lib` bundle fine.
 
 ## Triggers
 - POST /appointments → "booking received" ack email, **paid services only**
@@ -39,7 +43,7 @@ pdfkit needs external .afm font files that don't bundle cleanly.
 ## Send-once rule
 Confirmation email is gated by an **atomic claim** on
 `appointments.confirmation_email_sent_at` (set NULL→now() WHERE still NULL,
-RETURNING). Only the claiming request sends; on SMTP failure the claim is rolled
+RETURNING). Only the claiming request sends; on send failure the claim is rolled
 back to NULL so a later trigger retries.
 **Why:** without it the free-checkout path resends a PDF on every retry, and
 concurrent admin PATCHes double-send. **How to apply:** any new confirmation
