@@ -250,6 +250,52 @@ paths:
         "404":
           description: Appointment not found
 
+  /checkout/wave-session:
+    post:
+      operationId: createWaveCheckoutSession
+      tags: [appointments]
+      summary: Create a Wave checkout session with a locked amount for an appointment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CheckoutSessionInput"
+      responses:
+        "200":
+          description: Wave checkout session created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WaveSessionResult"
+        "400":
+          description: Invalid input
+        "404":
+          description: Appointment not found
+
+  /checkout/wave-confirm:
+    post:
+      operationId: confirmWaveCheckout
+      tags: [appointments]
+      summary: Verify a Wave checkout session and mark the appointment paid if the exact amount succeeded
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CheckoutSessionInput"
+      responses:
+        "200":
+          description: Wave payment status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WaveConfirmResult"
+        "400":
+          description: Invalid input
+        "404":
+          description: Appointment not found
+
   /admin/stats:
     get:
       operationId: getAdminStats
@@ -444,6 +490,21 @@ components:
           type: ["string", "null"]
         isFree:
           type: boolean
+
+    WaveSessionResult:
+      type: object
+      required: [url]
+      properties:
+        url:
+          type: ["string", "null"]
+
+    WaveConfirmResult:
+      type: object
+      required: [paymentStatus]
+      properties:
+        paymentStatus:
+          type: string
+          description: One of "paid", "pending", or "failed"
 
     AdminStats:
       type: object

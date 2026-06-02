@@ -32,7 +32,9 @@ import type {
   HealthStatus,
   ListAppointmentsParams,
   Service,
-  Testimonial
+  Testimonial,
+  WaveConfirmResult,
+  WaveSessionResult
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -946,6 +948,148 @@ export const useCreateCheckoutSession = <TError = ErrorType<void>,
         TContext
       > => {
       return useMutation(getCreateCheckoutSessionMutationOptions(options));
+    }
+
+export const getCreateWaveCheckoutSessionUrl = () => {
+
+
+
+
+  return `/api/checkout/wave-session`
+}
+
+/**
+ * @summary Create a Wave checkout session with a locked amount for an appointment
+ */
+export const createWaveCheckoutSession = async (checkoutSessionInput: CheckoutSessionInput, options?: RequestInit): Promise<WaveSessionResult> => {
+
+  return customFetch<WaveSessionResult>(getCreateWaveCheckoutSessionUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      checkoutSessionInput,)
+  }
+);}
+
+
+
+
+export const getCreateWaveCheckoutSessionMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createWaveCheckoutSession>>, TError,{data: BodyType<CheckoutSessionInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createWaveCheckoutSession>>, TError,{data: BodyType<CheckoutSessionInput>}, TContext> => {
+
+const mutationKey = ['createWaveCheckoutSession'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createWaveCheckoutSession>>, {data: BodyType<CheckoutSessionInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createWaveCheckoutSession(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateWaveCheckoutSessionMutationResult = NonNullable<Awaited<ReturnType<typeof createWaveCheckoutSession>>>
+    export type CreateWaveCheckoutSessionMutationBody = BodyType<CheckoutSessionInput>
+    export type CreateWaveCheckoutSessionMutationError = ErrorType<void>
+
+    /**
+ * @summary Create a Wave checkout session with a locked amount for an appointment
+ */
+export const useCreateWaveCheckoutSession = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createWaveCheckoutSession>>, TError,{data: BodyType<CheckoutSessionInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createWaveCheckoutSession>>,
+        TError,
+        {data: BodyType<CheckoutSessionInput>},
+        TContext
+      > => {
+      return useMutation(getCreateWaveCheckoutSessionMutationOptions(options));
+    }
+
+export const getConfirmWaveCheckoutUrl = () => {
+
+
+
+
+  return `/api/checkout/wave-confirm`
+}
+
+/**
+ * @summary Verify a Wave checkout session and mark the appointment paid if the exact amount succeeded
+ */
+export const confirmWaveCheckout = async (checkoutSessionInput: CheckoutSessionInput, options?: RequestInit): Promise<WaveConfirmResult> => {
+
+  return customFetch<WaveConfirmResult>(getConfirmWaveCheckoutUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      checkoutSessionInput,)
+  }
+);}
+
+
+
+
+export const getConfirmWaveCheckoutMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmWaveCheckout>>, TError,{data: BodyType<CheckoutSessionInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof confirmWaveCheckout>>, TError,{data: BodyType<CheckoutSessionInput>}, TContext> => {
+
+const mutationKey = ['confirmWaveCheckout'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof confirmWaveCheckout>>, {data: BodyType<CheckoutSessionInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  confirmWaveCheckout(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ConfirmWaveCheckoutMutationResult = NonNullable<Awaited<ReturnType<typeof confirmWaveCheckout>>>
+    export type ConfirmWaveCheckoutMutationBody = BodyType<CheckoutSessionInput>
+    export type ConfirmWaveCheckoutMutationError = ErrorType<void>
+
+    /**
+ * @summary Verify a Wave checkout session and mark the appointment paid if the exact amount succeeded
+ */
+export const useConfirmWaveCheckout = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmWaveCheckout>>, TError,{data: BodyType<CheckoutSessionInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof confirmWaveCheckout>>,
+        TError,
+        {data: BodyType<CheckoutSessionInput>},
+        TContext
+      > => {
+      return useMutation(getConfirmWaveCheckoutMutationOptions(options));
     }
 
 export const getGetAdminStatsUrl = () => {

@@ -137,6 +137,16 @@ export interface CheckoutSessionResult {
   isFree: boolean;
 }
 
+export interface WaveSessionResult {
+  /** @nullable */
+  url: string | null;
+}
+
+export interface WaveConfirmResult {
+  /** One of "paid", "pending", or "failed" */
+  paymentStatus: string;
+}
+
 export interface AdminStats {
   totalAppointments: number;
   pendingAppointments: number;

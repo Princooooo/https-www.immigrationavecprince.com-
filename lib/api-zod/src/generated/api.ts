@@ -211,6 +211,30 @@ export const CreateCheckoutSessionResponse = zod.object({
 
 
 /**
+ * @summary Create a Wave checkout session with a locked amount for an appointment
+ */
+export const CreateWaveCheckoutSessionBody = zod.object({
+  "appointmentId": zod.number()
+})
+
+export const CreateWaveCheckoutSessionResponse = zod.object({
+  "url": zod.string().nullable()
+})
+
+
+/**
+ * @summary Verify a Wave checkout session and mark the appointment paid if the exact amount succeeded
+ */
+export const ConfirmWaveCheckoutBody = zod.object({
+  "appointmentId": zod.number()
+})
+
+export const ConfirmWaveCheckoutResponse = zod.object({
+  "paymentStatus": zod.string().describe('One of \"paid\", \"pending\", or \"failed\"')
+})
+
+
+/**
  * @summary Get admin dashboard statistics
  */
 export const GetAdminStatsResponse = zod.object({

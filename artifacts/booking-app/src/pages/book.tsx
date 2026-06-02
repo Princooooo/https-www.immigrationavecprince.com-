@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useListServices, useCreateAppointment, useCreateCheckoutSession } from "@workspace/api-client-react";
+import { useListServices, useCreateAppointment, useCreateCheckoutSession, useCreateWaveCheckoutSession } from "@workspace/api-client-react";
 import { useSearch } from "wouter";
 import { format, isWeekend, isBefore, startOfToday } from "date-fns";
 import { Calendar } from "@/components/ui/calendar";
@@ -45,6 +45,7 @@ export default function Book() {
   const { data: services } = useListServices();
   const createAppointment = useCreateAppointment();
   const createCheckoutSession = useCreateCheckoutSession();
+  const createWaveCheckoutSession = useCreateWaveCheckoutSession();
   const { toast } = useToast();
 
   const svcTranslations = servicesData[language] as Record<number, { name: string; description: string }>;
@@ -100,11 +101,24 @@ export default function Book() {
       }
     }, {
       onSuccess: (appointment) => {
-        // Wave is a manual mobile-money flow: skip Stripe and send the client to
-        // the success page, which shows the Wave payment instructions.
+        // Wave: create a secure Wave checkout session with the amount locked to the
+        // exact service price (in FCFA/XOF), then send the client to Wave's hosted
+        // page. They cannot change the amount. On return, the success page verifies
+        // payment with Wave before confirming.
         if (isPaid && method === "wave") {
-          setIsRedirecting(true);
-          window.location.href = `/book/success?appointmentId=${appointment.id}`;
+          createWaveCheckoutSession.mutate({ data: { appointmentId: appointment.id } }, {
+            onSuccess: (result) => {
+              if (result.url) {
+                setIsRedirecting(true);
+                window.location.href = result.url;
+              } else {
+                toast({ title: t.book.errorPaymentTitle, description: t.book.errorPaymentDesc, variant: "destructive" });
+              }
+            },
+            onError: () => {
+              toast({ title: t.book.errorPaymentTitle, description: t.book.errorPaymentDesc, variant: "destructive" });
+            }
+          });
           return;
         }
         createCheckoutSession.mutate({ data: { appointmentId: appointment.id } }, {

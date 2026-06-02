@@ -14,6 +14,7 @@ export const appointmentsTable = pgTable("appointments", {
   notes: text("notes"),
   paymentStatus: text("payment_status"),
   paymentMethod: text("payment_method"),
+  paymentRef: text("payment_ref"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
