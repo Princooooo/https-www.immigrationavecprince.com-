@@ -22,5 +22,3 @@ export * from './healthStatus';
 export * from './listAppointmentsParams';
 export * from './service';
 export * from './testimonial';
-export * from './waveConfirmResult';
-export * from './waveSessionResult';
