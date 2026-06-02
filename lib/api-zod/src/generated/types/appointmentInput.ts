@@ -5,6 +5,7 @@
  * Immigration Consultation Booking API
  * OpenAPI spec version: 0.1.0
  */
+import type { AppointmentInputPaymentMethod } from './appointmentInputPaymentMethod';
 
 export interface AppointmentInput {
   clientName: string;
@@ -14,4 +15,5 @@ export interface AppointmentInput {
   date?: string;
   timeSlot?: string;
   notes?: string;
+  paymentMethod?: AppointmentInputPaymentMethod;
 }

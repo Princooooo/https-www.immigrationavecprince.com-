@@ -110,6 +110,19 @@ function AdminDashboard({ token, onLogout }: { token: string; onLogout: () => vo
     });
   };
 
+  const handleMarkPaid = (id: number) => {
+    updateAppointment.mutate({ id, data: { paymentStatus: "paid" } }, {
+      onSuccess: () => {
+        toast({ title: t.admin.toastSuccessTitle, description: t.admin.toastSuccessDesc });
+        queryClient.invalidateQueries({ queryKey: getListAppointmentsQueryKey() });
+        queryClient.invalidateQueries({ queryKey: getGetAdminStatsQueryKey() });
+      },
+      onError: () => {
+        toast({ title: t.admin.toastErrorTitle, description: t.admin.toastErrorDesc, variant: "destructive" });
+      }
+    });
+  };
+
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'pending': return <Badge variant="outline" className="bg-yellow-100 text-yellow-800 border-yellow-200">{t.admin.statusPending}</Badge>;
@@ -118,6 +131,16 @@ function AdminDashboard({ token, onLogout }: { token: string; onLogout: () => vo
       case 'cancelled': return <Badge variant="outline" className="bg-red-100 text-red-800 border-red-200">{t.admin.statusCancelled}</Badge>;
       default: return <Badge>{status}</Badge>;
     }
+  };
+
+  const getPaymentBadge = (apt: { paymentMethod?: string | null; paymentStatus?: string | null }) => {
+    if (apt.paymentMethod === "wave" && apt.paymentStatus === "wave_pending") {
+      return <Badge variant="outline" className="bg-orange-100 text-orange-800 border-orange-200">{t.admin.payWavePending}</Badge>;
+    }
+    if (apt.paymentStatus === "paid") {
+      return <Badge variant="outline" className="bg-green-100 text-green-800 border-green-200">{t.admin.payPaid}</Badge>;
+    }
+    return <Badge variant="outline" className="bg-gray-100 text-gray-700 border-gray-200">{t.admin.payUnpaid}</Badge>;
   };
 
   return (
@@ -215,7 +238,8 @@ function AdminDashboard({ token, onLogout }: { token: string; onLogout: () => vo
                       </TableCell>
                       <TableCell>
                         <div className="font-medium">{apt.serviceName}</div>
-                        <div className="text-xs text-muted-foreground">{formatFcfa(apt.servicePrice ?? 0)}</div>
+                        <div className="text-xs text-muted-foreground mb-1.5">{formatFcfa(apt.servicePrice ?? 0)}</div>
+                        {Number(apt.servicePrice ?? 0) > 0 && getPaymentBadge(apt)}
                       </TableCell>
                       <TableCell>
                         {apt.date ? (
@@ -229,20 +253,32 @@ function AdminDashboard({ token, onLogout }: { token: string; onLogout: () => vo
                       </TableCell>
                       <TableCell>{getStatusBadge(apt.status)}</TableCell>
                       <TableCell className="text-right pr-6">
-                        <Select
-                          defaultValue={apt.status}
-                          onValueChange={(val: any) => handleStatusChange(apt.id, val)}
-                        >
-                          <SelectTrigger className="w-[140px] ml-auto h-8 text-xs">
-                            <SelectValue placeholder={t.admin.updateStatus} />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="pending">{t.admin.setPending}</SelectItem>
-                            <SelectItem value="confirmed">{t.admin.setConfirmed}</SelectItem>
-                            <SelectItem value="completed">{t.admin.setCompleted}</SelectItem>
-                            <SelectItem value="cancelled">{t.admin.setCancelled}</SelectItem>
-                          </SelectContent>
-                        </Select>
+                        <div className="flex flex-col items-end gap-2">
+                          <Select
+                            defaultValue={apt.status}
+                            onValueChange={(val: any) => handleStatusChange(apt.id, val)}
+                          >
+                            <SelectTrigger className="w-[140px] ml-auto h-8 text-xs">
+                              <SelectValue placeholder={t.admin.updateStatus} />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="pending">{t.admin.setPending}</SelectItem>
+                              <SelectItem value="confirmed">{t.admin.setConfirmed}</SelectItem>
+                              <SelectItem value="completed">{t.admin.setCompleted}</SelectItem>
+                              <SelectItem value="cancelled">{t.admin.setCancelled}</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          {apt.paymentMethod === "wave" && apt.paymentStatus === "wave_pending" && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="h-8 text-xs border-green-200 text-green-700 hover:bg-green-50"
+                              onClick={() => handleMarkPaid(apt.id)}
+                            >
+                              {t.admin.markPaid}
+                            </Button>
+                          )}
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))}

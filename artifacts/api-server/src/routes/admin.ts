@@ -1,32 +1,10 @@
-import { Router, type IRouter, type Request, type Response, type NextFunction } from "express";
+import { Router, type IRouter, type Request, type Response } from "express";
 import { db, appointmentsTable, servicesTable } from "@workspace/db";
 import { desc } from "drizzle-orm";
 import { GetAdminStatsResponse } from "@workspace/api-zod";
-import crypto from "crypto";
+import { requireAdminAuth, getExpectedAdminToken } from "../middlewares/admin-auth";
 
 const router: IRouter = Router();
-
-function getExpectedToken(): string | null {
-  const password = process.env.ADMIN_PASSWORD;
-  const secret = process.env.SESSION_SECRET ?? "fallback-secret";
-  if (!password) return null;
-  return crypto.createHmac("sha256", secret).update(password).digest("hex");
-}
-
-function requireAdminAuth(req: Request, res: Response, next: NextFunction): void {
-  const expectedToken = getExpectedToken();
-  if (!expectedToken) {
-    next();
-    return;
-  }
-  const auth = req.headers.authorization;
-  const token = auth?.startsWith("Bearer ") ? auth.slice(7) : null;
-  if (!token || token !== expectedToken) {
-    res.status(401).json({ error: "Unauthorized" });
-    return;
-  }
-  next();
-}
 
 router.post("/admin/login", (req: Request, res: Response): void => {
   const { password } = req.body as { password?: string };
@@ -39,7 +17,7 @@ router.post("/admin/login", (req: Request, res: Response): void => {
     res.status(401).json({ error: "Invalid password" });
     return;
   }
-  const token = getExpectedToken()!;
+  const token = getExpectedAdminToken()!;
   res.json({ token });
 });
 

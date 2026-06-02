@@ -72,6 +72,7 @@ export const ListAppointmentsResponseItem = zod.object({
   "status": zod.enum(['pending', 'confirmed', 'completed', 'cancelled']),
   "notes": zod.string().nullable(),
   "paymentStatus": zod.string().nullish(),
+  "paymentMethod": zod.string().nullish(),
   "createdAt": zod.string()
 })
 export const ListAppointmentsResponse = zod.array(ListAppointmentsResponseItem)
@@ -87,7 +88,8 @@ export const CreateAppointmentBody = zod.object({
   "serviceId": zod.number(),
   "date": zod.string().optional(),
   "timeSlot": zod.string().optional(),
-  "notes": zod.string().optional()
+  "notes": zod.string().optional(),
+  "paymentMethod": zod.enum(['stripe', 'wave']).optional()
 })
 
 
@@ -111,6 +113,7 @@ export const GetAppointmentResponse = zod.object({
   "status": zod.enum(['pending', 'confirmed', 'completed', 'cancelled']),
   "notes": zod.string().nullable(),
   "paymentStatus": zod.string().nullish(),
+  "paymentMethod": zod.string().nullish(),
   "createdAt": zod.string()
 })
 
@@ -141,6 +144,7 @@ export const UpdateAppointmentResponse = zod.object({
   "status": zod.enum(['pending', 'confirmed', 'completed', 'cancelled']),
   "notes": zod.string().nullable(),
   "paymentStatus": zod.string().nullish(),
+  "paymentMethod": zod.string().nullish(),
   "createdAt": zod.string()
 })
 
@@ -230,6 +234,7 @@ export const GetAdminStatsResponse = zod.object({
   "status": zod.enum(['pending', 'confirmed', 'completed', 'cancelled']),
   "notes": zod.string().nullable(),
   "paymentStatus": zod.string().nullish(),
+  "paymentMethod": zod.string().nullish(),
   "createdAt": zod.string()
 }))
 })

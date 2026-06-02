@@ -12,6 +12,7 @@ import {
   UpdateAppointmentResponse,
   DeleteAppointmentParams,
 } from "@workspace/api-zod";
+import { requireAdminAuth } from "../middlewares/admin-auth";
 
 const router: IRouter = Router();
 
@@ -63,7 +64,7 @@ async function enrichAppointment(appt: typeof appointmentsTable.$inferSelect) {
   };
 }
 
-router.get("/appointments", async (req, res): Promise<void> => {
+router.get("/appointments", requireAdminAuth, async (req, res): Promise<void> => {
   const query = ListAppointmentsQueryParams.safeParse(req.query);
   if (!query.success) {
     res.status(400).json({ error: query.error.message });
@@ -111,6 +112,12 @@ router.post("/appointments", async (req, res): Promise<void> => {
     }
   }
 
+  // Wave is a manual mobile-money flow: the client pays via the Wave link and
+  // the consultant confirms receipt later, so the appointment is parked as
+  // "wave_pending" instead of the Stripe "unpaid" state.
+  const paymentMethod = parsed.data.paymentMethod === "wave" ? "wave" : "stripe";
+  const paymentStatus = paymentMethod === "wave" ? "wave_pending" : "unpaid";
+
   const [appt] = await db
     .insert(appointmentsTable)
     .values({
@@ -122,7 +129,8 @@ router.post("/appointments", async (req, res): Promise<void> => {
       timeSlot,
       notes: parsed.data.notes ?? null,
       status: "pending",
-      paymentStatus: "unpaid",
+      paymentStatus,
+      paymentMethod,
     })
     .returning();
 
@@ -152,7 +160,7 @@ router.get("/appointments/:id", async (req, res): Promise<void> => {
   res.json(GetAppointmentResponse.parse(enriched));
 });
 
-router.patch("/appointments/:id", async (req, res): Promise<void> => {
+router.patch("/appointments/:id", requireAdminAuth, async (req, res): Promise<void> => {
   const raw = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
   const params = UpdateAppointmentParams.safeParse({ id: parseInt(raw, 10) });
   if (!params.success) {
@@ -186,7 +194,7 @@ router.patch("/appointments/:id", async (req, res): Promise<void> => {
   res.json(UpdateAppointmentResponse.parse(enriched));
 });
 
-router.delete("/appointments/:id", async (req, res): Promise<void> => {
+router.delete("/appointments/:id", requireAdminAuth, async (req, res): Promise<void> => {
   const raw = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
   const params = DeleteAppointmentParams.safeParse({ id: parseInt(raw, 10) });
   if (!params.success) {

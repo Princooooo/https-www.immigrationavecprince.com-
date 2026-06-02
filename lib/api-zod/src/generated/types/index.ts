@@ -9,6 +9,7 @@
 export * from './adminStats';
 export * from './appointment';
 export * from './appointmentInput';
+export * from './appointmentInputPaymentMethod';
 export * from './appointmentStatus';
 export * from './appointmentUpdate';
 export * from './appointmentUpdateStatus';

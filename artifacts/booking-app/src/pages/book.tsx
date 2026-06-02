@@ -11,10 +11,11 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
-import { Check, ChevronRight, Clock, ArrowLeft, CreditCard, Lock } from "lucide-react";
+import { Check, ChevronRight, Clock, ArrowLeft, CreditCard, Lock, Smartphone } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { formatFcfa } from "@/lib/utils";
 import { servicesData } from "@/i18n/translations";
+import type { PaymentMethod } from "@/lib/payment";
 
 // Availability in Senegal time (GMT): weekdays from 19:00 to midnight,
 // weekends (Sat/Sun) from 14:00 to midnight. The last slot starts at 23:00.
@@ -38,6 +39,7 @@ export default function Book() {
   const [selectedServiceId, setSelectedServiceId] = useState<number | null>(initialServiceId);
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("stripe");
   const [isRedirecting, setIsRedirecting] = useState(false);
 
   const { data: services } = useListServices();
@@ -82,6 +84,9 @@ export default function Book() {
     if (!selectedServiceId) return;
     if (needsScheduling && (!selectedDate || !selectedTime)) return;
 
+    const isPaid = !!selectedService && Number(selectedService.price) > 0;
+    const method: PaymentMethod = isPaid ? paymentMethod : "stripe";
+
     createAppointment.mutate({
       data: {
         serviceId: selectedServiceId,
@@ -90,10 +95,18 @@ export default function Book() {
         clientName: data.clientName,
         clientEmail: data.clientEmail,
         clientPhone: data.clientPhone,
-        notes: data.notes
+        notes: data.notes,
+        paymentMethod: method
       }
     }, {
       onSuccess: (appointment) => {
+        // Wave is a manual mobile-money flow: skip Stripe and send the client to
+        // the success page, which shows the Wave payment instructions.
+        if (isPaid && method === "wave") {
+          setIsRedirecting(true);
+          window.location.href = `/book/success?appointmentId=${appointment.id}`;
+          return;
+        }
         createCheckoutSession.mutate({ data: { appointmentId: appointment.id } }, {
           onSuccess: (result) => {
             if (result.isFree || !result.url) {
@@ -270,7 +283,7 @@ export default function Book() {
                 </div>
                 <div className="text-right">
                   <div className="flex items-baseline justify-end gap-2 flex-wrap">
-                    {selectedService && Number(selectedService.price) > 0 && (
+                    {selectedService && Number(selectedService.price) > 0 && paymentMethod === "stripe" && (
                       <span className="text-xs text-muted-foreground">{t.book.paymentInCad}</span>
                     )}
                     <span className="text-xl font-bold text-primary font-serif">
@@ -307,6 +320,35 @@ export default function Book() {
 
                 <div className="pt-6 mt-6 border-t">
                   {selectedService && Number(selectedService.price) > 0 && (
+                    <div className="mb-6">
+                      <p className="text-sm font-medium mb-3">{t.book.choosePayment}</p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button
+                          type="button"
+                          onClick={() => setPaymentMethod("stripe")}
+                          className={`flex items-start gap-3 rounded-xl border p-4 text-left transition-all ${paymentMethod === "stripe" ? "border-primary ring-1 ring-primary bg-primary/5" : "hover:border-primary/50"}`}
+                        >
+                          <CreditCard size={20} className="text-primary mt-0.5 shrink-0" />
+                          <div>
+                            <div className="font-semibold text-sm">{t.book.payWithCard}</div>
+                            <div className="text-xs text-muted-foreground">{t.book.payWithCardDesc}</div>
+                          </div>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setPaymentMethod("wave")}
+                          className={`flex items-start gap-3 rounded-xl border p-4 text-left transition-all ${paymentMethod === "wave" ? "border-primary ring-1 ring-primary bg-primary/5" : "hover:border-primary/50"}`}
+                        >
+                          <Smartphone size={20} className="text-primary mt-0.5 shrink-0" />
+                          <div>
+                            <div className="font-semibold text-sm">{t.book.payWithWave}</div>
+                            <div className="text-xs text-muted-foreground">{t.book.payWithWaveDesc}</div>
+                          </div>
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                  {selectedService && Number(selectedService.price) > 0 && paymentMethod === "stripe" && (
                     <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
                       <Lock size={14} />
                       <span>{t.book.stripeRedirect}</span>
@@ -317,7 +359,11 @@ export default function Book() {
                       {isPending ? (
                         isRedirecting ? t.book.redirecting : t.book.processing
                       ) : selectedService && Number(selectedService.price) > 0 ? (
-                        <><CreditCard size={18} className="mr-2" /> {t.book.proceedToPayment}</>
+                        paymentMethod === "wave" ? (
+                          <><Smartphone size={18} className="mr-2" /> {t.book.proceedToWave}</>
+                        ) : (
+                          <><CreditCard size={18} className="mr-2" /> {t.book.proceedToPayment}</>
+                        )
                       ) : (
                         t.book.confirmBooking
                       )}

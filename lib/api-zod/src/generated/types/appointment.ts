@@ -26,5 +26,7 @@ export interface Appointment {
   notes: string | null;
   /** @nullable */
   paymentStatus?: string | null;
+  /** @nullable */
+  paymentMethod?: string | null;
   createdAt: string;
 }

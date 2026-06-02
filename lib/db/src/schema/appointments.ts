@@ -13,6 +13,7 @@ export const appointmentsTable = pgTable("appointments", {
   status: text("status").notNull().default("pending"),
   notes: text("notes"),
   paymentStatus: text("payment_status"),
+  paymentMethod: text("payment_method"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

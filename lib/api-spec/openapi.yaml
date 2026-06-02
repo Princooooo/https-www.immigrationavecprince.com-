@@ -323,6 +323,8 @@ components:
           type: ["string", "null"]
         paymentStatus:
           type: ["string", "null"]
+        paymentMethod:
+          type: ["string", "null"]
         createdAt:
           type: string
 
@@ -344,6 +346,9 @@ components:
           type: string
         notes:
           type: string
+        paymentMethod:
+          type: string
+          enum: [stripe, wave]
 
     AppointmentUpdate:
       type: object

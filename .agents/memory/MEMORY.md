@@ -2,3 +2,5 @@
 - [Currency FCFA storage](currency-fcfa-storage.md) — prices are canonical FCFA, shown as-is, converted to CAD only at Stripe checkout; never reintroduce a display-side ×440 multiplier.
 - [Prod data sync](prod-data-sync.md) — service catalogue is code-owned data seeded via idempotent upsert on API startup; edit CANONICAL_SERVICES in seed.ts so prod self-corrects on deploy.
 - [Scheduling invariant](scheduling-invariant.md) — only orientation call (service id 1) has a date/time; date+timeSlot nullable & both-or-neither, enforced server-side too.
+- [Wave payment flow](wave-payment-flow.md) — Wave is a manual FCFA flow; fixed merchant link can't carry amount/appointmentId; admin confirms via "mark paid" → paymentStatus.
+- [Appointment route auth](appointment-route-auth.md) — list/patch/delete need requireAdminAuth; POST + GET-by-id stay public for booking/success; admin client auto-attaches bearer.

@@ -50,8 +50,18 @@ export interface Appointment {
   notes: string | null;
   /** @nullable */
   paymentStatus?: string | null;
+  /** @nullable */
+  paymentMethod?: string | null;
   createdAt: string;
 }
+
+export type AppointmentInputPaymentMethod = typeof AppointmentInputPaymentMethod[keyof typeof AppointmentInputPaymentMethod];
+
+
+export const AppointmentInputPaymentMethod = {
+  stripe: 'stripe',
+  wave: 'wave',
+} as const;
 
 export interface AppointmentInput {
   clientName: string;
@@ -61,6 +71,7 @@ export interface AppointmentInput {
   date?: string;
   timeSlot?: string;
   notes?: string;
+  paymentMethod?: AppointmentInputPaymentMethod;
 }
 
 export type AppointmentUpdateStatus = typeof AppointmentUpdateStatus[keyof typeof AppointmentUpdateStatus];
