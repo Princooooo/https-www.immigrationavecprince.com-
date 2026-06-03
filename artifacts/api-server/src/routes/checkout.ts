@@ -13,13 +13,46 @@ function getStripeClient(): Stripe {
   return new Stripe(key);
 }
 
-function getBaseUrl(req: { headers: Record<string, string | string[] | undefined> }): string {
-  const domains = process.env.REPLIT_DOMAINS;
-  if (domains) {
-    return `https://${domains.split(",")[0]}`;
+function firstHeader(value: string | string[] | undefined): string | undefined {
+  const raw = Array.isArray(value) ? value[0] : value;
+  return raw?.split(",")[0]?.trim().toLowerCase() || undefined;
+}
+
+const CUSTOM_DOMAINS = ["www.immigrationavecprince.com", "immigrationavecprince.com"];
+
+function allowedHosts(): Set<string> {
+  const hosts = new Set<string>(CUSTOM_DOMAINS);
+  for (const d of (process.env.REPLIT_DOMAINS ?? "").split(",")) {
+    const trimmed = d.trim().toLowerCase();
+    if (trimmed) hosts.add(trimmed);
   }
-  const host = req.headers["host"];
-  return `http://${Array.isArray(host) ? host[0] : host}`;
+  return hosts;
+}
+
+function isLocalHost(host: string): boolean {
+  return host.startsWith("localhost") || host.startsWith("127.0.0.1");
+}
+
+// Builds the public base URL for Stripe return URLs. The candidate host comes
+// from request headers (so clients stay on whatever domain they're browsing),
+// but it MUST be on an allowlist — these URLs are echoed back by Stripe, so an
+// unvalidated host would be an open-redirect vector.
+function getBaseUrl(req: { headers: Record<string, string | string[] | undefined> }): string {
+  const allowed = allowedHosts();
+  const candidate = firstHeader(req.headers["x-forwarded-host"]) ?? firstHeader(req.headers["host"]);
+
+  if (candidate && allowed.has(candidate)) {
+    return `https://${candidate}`;
+  }
+  if (candidate && isLocalHost(candidate)) {
+    return `http://${candidate}`;
+  }
+
+  const firstReplitDomain = (process.env.REPLIT_DOMAINS ?? "").split(",")[0]?.trim();
+  if (firstReplitDomain) {
+    return `https://${firstReplitDomain}`;
+  }
+  return "http://localhost";
 }
 
 router.post("/checkout/session", async (req, res) => {
