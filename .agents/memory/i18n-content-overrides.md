@@ -21,3 +21,15 @@ Storing English in the DB makes the fallback always the safe default for the bil
 **How to apply:** when adding/editing a service, FAQ, or testimonial, write English into the DB row
 AND add both `en` and `fr` entries (same id) to the corresponding *Data map. Country names also
 localize (e.g. "Senegal" EN / "Sénégal" FR) — keep them in the override, English in the DB.
+
+## Default UI language is French + hardcoded-English gotcha
+
+The site's default UI language is **French** (`LanguageProvider` uses `stored ?? "fr"`), with an
+EN/FR toggle top-right; prior localStorage choice still wins.
+
+**Gotcha:** static UI strings live in the `translations` object (`en`/`fr`), but English kept leaking
+in FR mode from **hardcoded JSX literals** that bypassed `t` — e.g. `"mins"`, the word `"at"`, and
+`date-fns format(...)` without a locale (English month names). When adding user-facing text: route it
+through a `t.*` key (add to BOTH `en` and `fr` — `Translations = typeof translations.en` only catches
+missing FR keys, not hardcoded literals) and format dates with `{ locale: language === 'fr' ? fr : enUS }`.
+Do a FR-mode sweep (`rg "\bmins\b|MMMM"` etc.) after i18n edits.

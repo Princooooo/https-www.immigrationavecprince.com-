@@ -132,7 +132,7 @@ export default function Home() {
                       <div className="flex items-center justify-between mb-8 pb-6 border-b border-border/50">
                         {service.id === 1 && (
                           <div className="flex items-center text-foreground font-medium gap-2">
-                            <Clock size={18} className="text-primary" /> {service.duration} mins
+                            <Clock size={18} className="text-primary" /> {service.duration} {t.book.minutesShort}
                           </div>
                         )}
                         <div className="text-xl font-bold whitespace-nowrap">{Number(service.price) === 0 ? t.book.free : formatFcfa(service.price)}</div>

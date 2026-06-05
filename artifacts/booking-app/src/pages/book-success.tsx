@@ -80,7 +80,7 @@ export default function BookSuccess() {
                   <Calendar className="w-5 h-5 text-primary mt-0.5 shrink-0" />
                   <div>
                     <p className="text-sm text-muted-foreground">{t.bookSuccess.labelDateTime}</p>
-                    <p className="font-semibold">{appointment.date} at {appointment.timeSlot}</p>
+                    <p className="font-semibold">{appointment.date} {t.bookSuccess.at} {appointment.timeSlot}</p>
                   </div>
                 </div>
               )}

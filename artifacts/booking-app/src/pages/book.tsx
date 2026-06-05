@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useListServices, useCreateAppointment, useCreateCheckoutSession } from "@workspace/api-client-react";
 import { useSearch } from "wouter";
 import { format, isWeekend, isBefore, startOfToday } from "date-fns";
+import { fr as frLocale, enUS } from "date-fns/locale";
 import { Calendar } from "@/components/ui/calendar";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -196,7 +197,7 @@ export default function Book() {
                         </div>
                         {service.id === 1 && (
                           <div className="flex items-center gap-2 text-sm text-muted-foreground mb-3">
-                            <Clock size={14} /> {service.duration} mins
+                            <Clock size={14} /> {service.duration} {t.book.minutesShort}
                           </div>
                         )}
                         <p className="text-sm text-muted-foreground line-clamp-2">{tr?.description ?? service.description}</p>
@@ -219,7 +220,7 @@ export default function Book() {
               <h2 className="text-2xl font-serif font-bold mb-2">{t.book.chooseDatetime}</h2>
               {selectedService && (
                 <p className="text-muted-foreground mb-8">
-                  {t.book.booking} <span className="font-medium text-foreground">{selectedServiceName}</span>{selectedService.id === 1 ? ` (${selectedService.duration} mins)` : ""}
+                  {t.book.booking} <span className="font-medium text-foreground">{selectedServiceName}</span>{selectedService.id === 1 ? ` (${selectedService.duration} ${t.book.minutesShort})` : ""}
                 </p>
               )}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
@@ -278,7 +279,7 @@ export default function Book() {
                   <h4 className="font-bold text-foreground">{selectedServiceName}</h4>
                   {needsScheduling && selectedDate && (
                     <p className="text-sm text-muted-foreground">
-                      {format(selectedDate, 'MMMM d, yyyy')} at {selectedTime}
+                      {format(selectedDate, language === 'fr' ? 'd MMMM yyyy' : 'MMMM d, yyyy', { locale: language === 'fr' ? frLocale : enUS })} {t.book.at} {selectedTime}
                     </p>
                   )}
                 </div>
