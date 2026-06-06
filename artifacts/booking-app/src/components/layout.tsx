@@ -26,21 +26,47 @@ function LanguageToggle() {
   );
 }
 
+function MarqueeGroup({ text }: { text: string }) {
+  return (
+    <div className="flex shrink-0 items-center">
+      {[0, 1, 2].map((i) => (
+        <span key={i} className="flex items-center text-sm font-medium tracking-wide text-muted-foreground">
+          <span className="px-6 whitespace-nowrap">{text}</span>
+          <span className="text-primary">✦</span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function WelcomeMarquee({ text }: { text: string }) {
+  return (
+    <div className="group hidden sm:flex flex-1 min-w-0 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
+      <span className="sr-only">{text}</span>
+      <div aria-hidden="true" className="flex w-max animate-marquee group-hover:[animation-play-state:paused]">
+        <MarqueeGroup text={text} />
+        <MarqueeGroup text={text} />
+      </div>
+    </div>
+  );
+}
+
 export function Layout({ children }: { children: ReactNode }) {
   const { t } = useLanguage();
 
   return (
     <div className="min-h-[100dvh] flex flex-col bg-background text-foreground">
       <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container mx-auto px-4 md:px-6 h-24 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-3">
+        <div className="container mx-auto px-4 md:px-6 h-24 flex items-center justify-between gap-4">
+          <Link href="/" className="flex items-center gap-3 shrink-0">
             <img src="/logo.jpeg" alt="Prince Conseiller en Immigration" className="h-20 w-auto object-contain" />
           </Link>
-          <nav className="hidden md:flex gap-8 items-center font-medium">
-            <Link href="/" className="hover:text-primary transition-colors">{t.nav.home}</Link>
-            <Link href="/services" className="hover:text-primary transition-colors">{t.nav.services}</Link>
-          </nav>
-          <div className="flex items-center gap-3">
+          <WelcomeMarquee text={t.nav.marquee} />
+          <div className="flex items-center gap-3 shrink-0">
+            <nav className="hidden md:flex gap-6 items-center font-medium mr-1">
+              <Link href="/" className="hover:text-primary transition-colors">{t.nav.home}</Link>
+              <Link href="/services" className="hover:text-primary transition-colors">{t.nav.services}</Link>
+            </nav>
             <LanguageToggle />
             <Link href="/book" className="bg-primary text-primary-foreground px-6 py-2 rounded-md font-medium hover:bg-primary/90 transition-colors hidden md:inline-flex">
               {t.nav.bookNow}

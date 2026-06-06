@@ -133,6 +133,7 @@ export const translations = {
       admin: "Admin",
       bookNow: "Book Now",
       book: "Book",
+      marquee: "Your Canadian dream starts here — personalized guidance",
     },
     footer: {
       tagline: "Your trusted partner for navigating study permits, CAQ, and college admissions in Canada. Expert advice with a personal touch.",
@@ -288,6 +289,7 @@ export const translations = {
       admin: "Admin",
       bookNow: "Réserver",
       book: "Réserver",
+      marquee: "Votre rêve canadien commence ici — accompagnement personnalisé",
     },
     footer: {
       tagline: "Votre partenaire de confiance pour naviguer les permis d'études, la CAQ et les admissions universitaires au Canada. Des conseils d'experts avec une touche personnelle.",
