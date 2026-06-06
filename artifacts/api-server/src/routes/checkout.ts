@@ -83,7 +83,9 @@ router.post("/checkout/session", async (req, res) => {
 
   // Service prices are stored in FCFA. Stripe charges in CAD, so convert here.
   // Keep FCFA_PER_CAD in sync with the rate communicated to customers.
-  const FCFA_PER_CAD = 440;
+  // Set slightly below mid-market (banks reconvert CAD->FCFA at ~425) so the
+  // amount the customer is actually debited stays close to the FCFA price shown.
+  const FCFA_PER_CAD = 425;
   const cadAmount = Number(service.price) / FCFA_PER_CAD;
   const priceInCents = Math.round(cadAmount * 100);
 
