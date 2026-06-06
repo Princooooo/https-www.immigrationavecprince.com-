@@ -138,7 +138,7 @@ export default function Home() {
                         <div className="text-xl font-bold whitespace-nowrap">{Number(service.price) === 0 ? t.book.free : formatFcfa(service.price)}</div>
                       </div>
                       <Button className="w-full group-hover:bg-primary group-hover:text-primary-foreground transition-colors" variant="outline" asChild>
-                        <Link href="/book">{t.home.bookSession}</Link>
+                        <Link href={`/book?service=${service.id}`}>{t.home.bookSession}</Link>
                       </Button>
                     </CardContent>
                   </Card>

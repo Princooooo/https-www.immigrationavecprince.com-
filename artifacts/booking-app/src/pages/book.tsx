@@ -36,7 +36,7 @@ export default function Book() {
   const initialServiceId = searchParams.get("service") ? Number(searchParams.get("service")) : null;
   const wasCancelled = searchParams.get("cancelled") === "1";
 
-  const [step, setStep] = useState(1);
+  const [step, setStep] = useState(initialServiceId ? (initialServiceId === 1 ? 2 : 3) : 1);
   const [selectedServiceId, setSelectedServiceId] = useState<number | null>(initialServiceId);
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
