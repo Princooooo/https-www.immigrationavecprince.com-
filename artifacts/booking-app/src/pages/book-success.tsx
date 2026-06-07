@@ -3,7 +3,7 @@ import { useSearch } from "wouter";
 import { Link } from "wouter";
 import { CheckCircle, Calendar, Mail, ArrowRight, Smartphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useGetAppointment } from "@workspace/api-client-react";
+import { useGetAppointment, useConfirmCheckout } from "@workspace/api-client-react";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { formatFcfa } from "@/lib/utils";
 import { buildWaveUrl } from "@/lib/payment";
@@ -12,6 +12,7 @@ export default function BookSuccess() {
   const { t } = useLanguage();
   const searchParams = new URLSearchParams(useSearch());
   const appointmentId = searchParams.get("appointmentId");
+  const sessionId = searchParams.get("session_id");
   const [parsedId, setParsedId] = useState<number | null>(null);
 
   useEffect(() => {
@@ -21,10 +22,25 @@ export default function BookSuccess() {
     }
   }, [appointmentId]);
 
-  const { data: appointment } = useGetAppointment(
+  const { data: appointment, refetch } = useGetAppointment(
     parsedId ?? 0,
     { query: { enabled: parsedId !== null, queryKey: ["appointment", parsedId] } }
   );
+
+  // After a card payment Stripe redirects here with a session_id. Ask the server
+  // to verify the payment with Stripe and confirm the appointment (this is what
+  // triggers the client confirmation email and the consultant's paid alert),
+  // then refresh so the page shows the confirmed state. Runs once per session.
+  const confirmCheckout = useConfirmCheckout();
+  const [confirmTriggered, setConfirmTriggered] = useState(false);
+  useEffect(() => {
+    if (parsedId === null || !sessionId || confirmTriggered) return;
+    setConfirmTriggered(true);
+    confirmCheckout.mutate(
+      { data: { appointmentId: parsedId, sessionId } },
+      { onSuccess: () => void refetch() },
+    );
+  }, [parsedId, sessionId, confirmTriggered, confirmCheckout, refetch]);
 
   const isWave = appointment?.paymentMethod === "wave";
   const isWavePending = isWave && appointment?.paymentStatus !== "paid";

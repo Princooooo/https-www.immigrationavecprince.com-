@@ -26,6 +26,8 @@ import type {
   AppointmentUpdate,
   CheckoutSessionInput,
   CheckoutSessionResult,
+  ConfirmCheckoutInput,
+  ConfirmCheckoutResult,
   ContactInput,
   ContactMessage,
   Faq,
@@ -946,6 +948,77 @@ export const useCreateCheckoutSession = <TError = ErrorType<void>,
         TContext
       > => {
       return useMutation(getCreateCheckoutSessionMutationOptions(options));
+    }
+
+export const getConfirmCheckoutUrl = () => {
+
+
+
+
+  return `/api/checkout/confirm`
+}
+
+/**
+ * @summary Verify a completed Stripe checkout session and confirm the appointment
+ */
+export const confirmCheckout = async (confirmCheckoutInput: ConfirmCheckoutInput, options?: RequestInit): Promise<ConfirmCheckoutResult> => {
+
+  return customFetch<ConfirmCheckoutResult>(getConfirmCheckoutUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      confirmCheckoutInput,)
+  }
+);}
+
+
+
+
+export const getConfirmCheckoutMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmCheckout>>, TError,{data: BodyType<ConfirmCheckoutInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof confirmCheckout>>, TError,{data: BodyType<ConfirmCheckoutInput>}, TContext> => {
+
+const mutationKey = ['confirmCheckout'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof confirmCheckout>>, {data: BodyType<ConfirmCheckoutInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  confirmCheckout(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ConfirmCheckoutMutationResult = NonNullable<Awaited<ReturnType<typeof confirmCheckout>>>
+    export type ConfirmCheckoutMutationBody = BodyType<ConfirmCheckoutInput>
+    export type ConfirmCheckoutMutationError = ErrorType<void>
+
+    /**
+ * @summary Verify a completed Stripe checkout session and confirm the appointment
+ */
+export const useConfirmCheckout = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmCheckout>>, TError,{data: BodyType<ConfirmCheckoutInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof confirmCheckout>>,
+        TError,
+        {data: BodyType<ConfirmCheckoutInput>},
+        TContext
+      > => {
+      return useMutation(getConfirmCheckoutMutationOptions(options));
     }
 
 export const getGetAdminStatsUrl = () => {

@@ -211,6 +211,19 @@ export const CreateCheckoutSessionResponse = zod.object({
 
 
 /**
+ * @summary Verify a completed Stripe checkout session and confirm the appointment
+ */
+export const ConfirmCheckoutBody = zod.object({
+  "appointmentId": zod.number(),
+  "sessionId": zod.string()
+})
+
+export const ConfirmCheckoutResponse = zod.object({
+  "paid": zod.boolean()
+})
+
+
+/**
  * @summary Get admin dashboard statistics
  */
 export const GetAdminStatsResponse = zod.object({

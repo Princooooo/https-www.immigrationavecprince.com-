@@ -5,4 +5,5 @@
 - [Wave payment flow](wave-payment-flow.md) — Wave is a manual FCFA flow; fixed merchant link can't carry amount/appointmentId; admin confirms via "mark paid" → paymentStatus.
 - [Appointment route auth](appointment-route-auth.md) — list/patch/delete need requireAdminAuth; POST + GET-by-id stay public for booking/success; admin client auto-attaches bearer.
 - [Client email confirmations](email-confirmations.md) — Yahoo SMTP (app password, no connector), pdf-lib PDF; confirmation send-once via atomic confirmation_email_sent_at claim.
+- [Payment confirmation flow](payment-confirmation-flow.md) — no Stripe webhook; card confirmed via success-page /checkout/confirm (verifies session w/ Stripe), Wave alerted at creation; consultant notified only on real payment.
 - [Custom domain base URL](custom-domain-base-url.md) — Stripe return URLs come from request host (allowlisted), not REPLIT_DOMAINS, so clients stay on the custom domain; add new domains to CUSTOM_DOMAINS.

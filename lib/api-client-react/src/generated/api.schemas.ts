@@ -137,6 +137,15 @@ export interface CheckoutSessionResult {
   isFree: boolean;
 }
 
+export interface ConfirmCheckoutInput {
+  appointmentId: number;
+  sessionId: string;
+}
+
+export interface ConfirmCheckoutResult {
+  paid: boolean;
+}
+
 export interface AdminStats {
   totalAppointments: number;
   pendingAppointments: number;

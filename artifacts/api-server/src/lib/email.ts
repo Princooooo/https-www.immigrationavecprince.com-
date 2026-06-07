@@ -260,8 +260,12 @@ async function sendBookingReceivedEmailInner(data: AppointmentEmailData): Promis
  * instant alert on their phone via their email app. Never throws
  * (safe for fire-and-forget callers).
  */
-export async function sendAdminBookingNotification(data: AppointmentEmailData): Promise<void> {
+export async function sendAdminBookingNotification(
+  data: AppointmentEmailData,
+  opts: { paid?: boolean } = {},
+): Promise<void> {
   try {
+    const paid = opts.paid ?? false;
     const schedule = scheduleLine(data);
     const rows: Array<[string, string]> = [
       ["Client", data.clientName],
@@ -278,13 +282,24 @@ export async function sendAdminBookingNotification(data: AppointmentEmailData): 
           `<tr><td style="padding:6px 0;color:#6b6b72;font-size:14px">${k}</td><td style="padding:6px 0;text-align:right;font-weight:bold;font-size:14px">${v}</td></tr>`,
       )
       .join("")}</table>`;
+    // Two contexts: a verified card payment (paid) vs. a manual Wave request the
+    // consultant still has to verify in their Wave account and mark paid.
+    const heading = paid
+      ? "Nouvelle réservation payée 🎉"
+      : "Nouvelle demande Wave — paiement à vérifier ⏳";
+    const cta = paid
+      ? "Le paiement par carte a été reçu. La réservation est confirmée."
+      : "Vérifiez la réception du paiement dans votre compte Wave, puis confirmez-la dans l'espace admin.";
     const bodyFr = `
-      <p style="font-size:16px">Nouvelle réservation reçue 🎉</p>
+      <p style="font-size:16px">${heading}</p>
       ${table}
-      <p style="font-size:14px;color:#6b6b72">Connectez-vous à l'espace admin pour confirmer le paiement.</p>`;
+      <p style="font-size:14px;color:#6b6b72">${cta}</p>`;
+    const subject = paid
+      ? `Réservation payée — ${data.clientName} (${data.serviceName ?? "service"})`
+      : `Demande Wave à vérifier — ${data.clientName} (${data.serviceName ?? "service"})`;
     await sendMail({
       to: ADMIN_NOTIFY_EMAIL,
-      subject: `Nouvelle réservation — ${data.clientName} (${data.serviceName ?? "service"})`,
+      subject,
       html: emailShell(bodyFr, ""),
     });
   } catch (err) {

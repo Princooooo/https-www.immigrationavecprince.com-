@@ -141,13 +141,18 @@ router.post("/appointments", async (req, res): Promise<void> => {
 
   const enriched = await enrichAppointment(appt);
 
-  // Alert the consultant of every new booking (free or paid) so they get an
-  // instant notification on their phone via their email app.
-  void sendAdminBookingNotification(enriched);
+  // Wave is a manual flow with no automatic payment detection, so the
+  // consultant must be told at booking time to go check their Wave account and
+  // confirm. Card (Stripe) bookings are intentionally NOT announced here — the
+  // consultant is notified only once the payment is actually verified, from the
+  // /checkout/confirm endpoint — so abandoned card checkouts never alert them.
+  if (paymentMethod === "wave") {
+    void sendAdminBookingNotification(enriched, { paid: false });
+  }
 
-  // Acknowledge paid bookings by email right away (payment still pending). Free
-  // orientation calls instead get a full confirmation from the free-checkout
-  // path once they are marked confirmed, so they are skipped here.
+  // Acknowledge the booking to the client by email right away (payment still
+  // pending). Free orientation calls instead get a full confirmation from the
+  // free-checkout path once they are marked confirmed, so they are skipped here.
   if ((enriched.servicePrice ?? 0) > 0) {
     void sendBookingReceivedEmail(enriched);
   }

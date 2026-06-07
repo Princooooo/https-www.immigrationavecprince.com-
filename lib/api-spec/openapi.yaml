@@ -250,6 +250,29 @@ paths:
         "404":
           description: Appointment not found
 
+  /checkout/confirm:
+    post:
+      operationId: confirmCheckout
+      tags: [appointments]
+      summary: Verify a completed Stripe checkout session and confirm the appointment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConfirmCheckoutInput"
+      responses:
+        "200":
+          description: Confirmation result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConfirmCheckoutResult"
+        "400":
+          description: Invalid input
+        "404":
+          description: Appointment not found
+
   /admin/stats:
     get:
       operationId: getAdminStats
@@ -443,6 +466,22 @@ components:
         url:
           type: ["string", "null"]
         isFree:
+          type: boolean
+
+    ConfirmCheckoutInput:
+      type: object
+      required: [appointmentId, sessionId]
+      properties:
+        appointmentId:
+          type: integer
+        sessionId:
+          type: string
+
+    ConfirmCheckoutResult:
+      type: object
+      required: [paid]
+      properties:
+        paid:
           type: boolean
 
     AdminStats:

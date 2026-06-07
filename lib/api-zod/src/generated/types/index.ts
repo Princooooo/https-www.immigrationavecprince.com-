@@ -15,6 +15,8 @@ export * from './appointmentUpdate';
 export * from './appointmentUpdateStatus';
 export * from './checkoutSessionInput';
 export * from './checkoutSessionResult';
+export * from './confirmCheckoutInput';
+export * from './confirmCheckoutResult';
 export * from './contactInput';
 export * from './contactMessage';
 export * from './faq';

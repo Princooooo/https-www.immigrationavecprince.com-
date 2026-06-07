@@ -1,9 +1,9 @@
 import { Router, type IRouter } from "express";
 import Stripe from "stripe";
 import { db, appointmentsTable, servicesTable } from "@workspace/db";
-import { eq } from "drizzle-orm";
-import { CreateCheckoutSessionBody } from "@workspace/api-zod";
-import { sendConfirmationEmail } from "../lib/email";
+import { eq, and, ne } from "drizzle-orm";
+import { CreateCheckoutSessionBody, ConfirmCheckoutBody } from "@workspace/api-zod";
+import { sendConfirmationEmail, sendAdminBookingNotification } from "../lib/email";
 
 const router: IRouter = Router();
 
@@ -94,18 +94,21 @@ router.post("/checkout/session", async (req, res) => {
       .update(appointmentsTable)
       .set({ status: "confirmed" })
       .where(eq(appointmentsTable.id, appointmentId));
-    // Free orientation call is confirmed immediately — send the confirmation
-    // email with the PDF attached.
-    void sendConfirmationEmail({
+    // Free service is confirmed immediately — send the client confirmation
+    // (with PDF) and alert the consultant that it is already settled.
+    const freeData = {
       id: appointment.id,
       clientName: appointment.clientName,
       clientEmail: appointment.clientEmail,
+      clientPhone: appointment.clientPhone,
       serviceName: service.name,
       servicePrice: Number(service.price),
       date: appointment.date,
       timeSlot: appointment.timeSlot,
       paymentMethod: appointment.paymentMethod,
-    });
+    };
+    void sendConfirmationEmail(freeData);
+    void sendAdminBookingNotification(freeData, { paid: true });
     return res.json({ url: null, isFree: true });
   }
 
@@ -137,6 +140,79 @@ router.post("/checkout/session", async (req, res) => {
   });
 
   return res.json({ url: session.url, isFree: false });
+});
+
+// Called by the success page after a card payment. We verify the payment
+// DIRECTLY with Stripe (rather than trusting the browser) before confirming the
+// appointment, so this public endpoint can't be used to mark arbitrary bookings
+// paid. On first successful verification it confirms the appointment and fires
+// the client confirmation (with PDF) plus the consultant's "paid" notification.
+router.post("/checkout/confirm", async (req, res) => {
+  const parsed = ConfirmCheckoutBody.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ error: "Invalid input", details: parsed.error.flatten() });
+  }
+
+  const { appointmentId, sessionId } = parsed.data;
+
+  const [appointment] = await db
+    .select()
+    .from(appointmentsTable)
+    .where(eq(appointmentsTable.id, appointmentId));
+
+  if (!appointment) {
+    return res.status(404).json({ error: "Appointment not found" });
+  }
+
+  // Already settled — idempotent no-op so refreshes don't re-send emails.
+  if (appointment.paymentStatus === "paid") {
+    return res.json({ paid: true });
+  }
+
+  const stripe = getStripeClient();
+  const session = await stripe.checkout.sessions.retrieve(sessionId);
+
+  const matchesAppointment = session.metadata?.appointmentId === String(appointmentId);
+  if (!matchesAppointment || session.payment_status !== "paid") {
+    return res.json({ paid: false });
+  }
+
+  // Atomic transition: only the request that actually flips paymentStatus to
+  // "paid" proceeds to send emails, so concurrent confirm calls (e.g. double
+  // page load) can't double-notify the consultant.
+  const transitioned = await db
+    .update(appointmentsTable)
+    .set({ status: "confirmed", paymentStatus: "paid" })
+    .where(and(eq(appointmentsTable.id, appointmentId), ne(appointmentsTable.paymentStatus, "paid")))
+    .returning({ id: appointmentsTable.id });
+
+  if (transitioned.length === 0) {
+    return res.json({ paid: true });
+  }
+
+  const [service] = await db
+    .select()
+    .from(servicesTable)
+    .where(eq(servicesTable.id, appointment.serviceId));
+
+  const emailData = {
+    id: appointment.id,
+    clientName: appointment.clientName,
+    clientEmail: appointment.clientEmail,
+    clientPhone: appointment.clientPhone,
+    serviceName: service?.name ?? null,
+    servicePrice: service ? Number(service.price) : null,
+    date: appointment.date,
+    timeSlot: appointment.timeSlot,
+    paymentMethod: appointment.paymentMethod,
+  };
+
+  // Notify the consultant only now that a real card payment has gone through,
+  // and send the client their confirmation (idempotent via the email claim).
+  void sendConfirmationEmail(emailData);
+  void sendAdminBookingNotification(emailData, { paid: true });
+
+  return res.json({ paid: true });
 });
 
 export default router;
