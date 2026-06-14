@@ -73,6 +73,16 @@ const CANONICAL_SERVICES: CanonicalService[] = [
     category: "visitor-visa",
     isActive: true,
   },
+  {
+    id: 7,
+    name: "Post-Graduation Work Permit",
+    description:
+      "Complete support for your Post-Graduation Work Permit (PGWP) application: eligibility check, document preparation, and expert review before submitting to IRCC.",
+    duration: 60,
+    price: "175000.00",
+    category: "work-permit",
+    isActive: true,
+  },
 ];
 
 /**
