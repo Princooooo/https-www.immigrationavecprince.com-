@@ -1,0 +1,31 @@
+kind = "slides"
+previewPath = "/project-deck/"
+title = "Prince — Présentation du projet"
+version = "1.0.0"
+id = "artifacts/project-deck"
+router = "path"
+
+[[integratedSkills]]
+name = "slides"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/project-deck/" ]
+localPort = 24787
+
+[services.development]
+run = "pnpm --filter @workspace/project-deck run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/project-deck", "run", "build" ]
+publicDir = "artifacts/project-deck/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24787"
+BASE_PATH = "/project-deck/"
