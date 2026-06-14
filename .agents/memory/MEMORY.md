@@ -7,3 +7,4 @@
 - [Client email confirmations](email-confirmations.md) — Yahoo SMTP (app password, no connector), pdf-lib PDF; confirmation send-once via atomic confirmation_email_sent_at claim.
 - [Payment confirmation flow](payment-confirmation-flow.md) — no Stripe webhook; card confirmed via success-page /checkout/confirm (verifies session w/ Stripe), Wave alerted at creation; consultant notified only on real payment.
 - [Custom domain base URL](custom-domain-base-url.md) — Stripe return URLs come from request host (allowlisted), not REPLIT_DOMAINS, so clients stay on the custom domain; add new domains to CUSTOM_DOMAINS.
+- [River false port failure](river-false-port-failure.md) — restart_workflow DIDNT_OPEN_A_PORT can be a false negative; if the log shows vite "ready" + Local URL the port DID open — it's platform stuck-state, don't rewrite code or burn retries.

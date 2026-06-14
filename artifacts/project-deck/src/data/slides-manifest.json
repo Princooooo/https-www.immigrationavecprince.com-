@@ -1,1 +1,74 @@
-[]
+[
+  {
+    "id": "titre",
+    "position": 1,
+    "filepath": "src/pages/slides/01-titre.tsx",
+    "title": "Prince — Conseiller en Immigration",
+    "description": "Diapositive de titre : nom du projet, domaine et accroche.",
+    "speakerNotes": "Plateforme de réservation et de paiement pour consultations en immigration, du premier appel jusqu'au paiement."
+  },
+  {
+    "id": "vue-ensemble",
+    "position": 2,
+    "filepath": "src/pages/slides/02-vue-ensemble.tsx",
+    "title": "Vue d'ensemble",
+    "description": "Les quatre piliers du projet : réservation, clientèle, paiement, accès.",
+    "speakerNotes": "Site bilingue pour une clientèle sénégalaise visant le Canada, avec paiement et confirmation automatique."
+  },
+  {
+    "id": "services",
+    "position": 3,
+    "filepath": "src/pages/slides/03-services.tsx",
+    "title": "Les services",
+    "description": "Catalogue de 7 services avec leurs prix en FCFA.",
+    "speakerNotes": "De l'appel d'orientation à 10 000 FCFA jusqu'au permis de travail post-diplôme à 175 000 FCFA."
+  },
+  {
+    "id": "parcours",
+    "position": 4,
+    "filepath": "src/pages/slides/04-parcours.tsx",
+    "title": "Le parcours de réservation",
+    "description": "Les quatre étapes : choisir, renseigner, payer, confirmer.",
+    "speakerNotes": "Seul l'appel d'orientation demande une date et un créneau horaire."
+  },
+  {
+    "id": "paiements",
+    "position": 5,
+    "filepath": "src/pages/slides/05-paiements.tsx",
+    "title": "Les paiements",
+    "description": "Deux moyens de paiement : carte via Stripe et Wave.",
+    "speakerNotes": "Les prix sont fixés et affichés en FCFA ; la carte est débitée en dollars canadiens."
+  },
+  {
+    "id": "bilingue",
+    "position": 6,
+    "filepath": "src/pages/slides/06-bilingue.tsx",
+    "title": "Une expérience bilingue",
+    "description": "Bascule français / anglais sur tout le site.",
+    "speakerNotes": "Services, descriptions, témoignages et FAQ entièrement traduits."
+  },
+  {
+    "id": "confirmations",
+    "position": 7,
+    "filepath": "src/pages/slides/07-confirmations.tsx",
+    "title": "Les confirmations automatiques",
+    "description": "Courriel client, reçu PDF et alerte administrateur.",
+    "speakerNotes": "Tout est envoyé automatiquement après chaque réservation."
+  },
+  {
+    "id": "administration",
+    "position": 8,
+    "filepath": "src/pages/slides/08-administration.tsx",
+    "title": "L'espace administrateur",
+    "description": "Tableau de bord pour gérer les rendez-vous et les paiements.",
+    "speakerNotes": "Marquer un paiement Wave comme payé en un clic."
+  },
+  {
+    "id": "cloture",
+    "position": 9,
+    "filepath": "src/pages/slides/09-cloture.tsx",
+    "title": "En ligne et opérationnel",
+    "description": "Diapositive de clôture avec le domaine du site.",
+    "speakerNotes": "Le site est publié et accessible sur www.immigrationavecprince.com."
+  }
+]

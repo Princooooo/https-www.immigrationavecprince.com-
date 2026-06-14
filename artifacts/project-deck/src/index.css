@@ -8,6 +8,7 @@
   --color-muted: var(--slide-muted);
   --font-display: var(--font-display-family);
   --font-body: var(--font-body-family);
+  --font-mono: var(--font-mono-family);
 
   --text-xs: 0.75rem;
   --text-xs--line-height: calc(1 / 0.75);
@@ -38,14 +39,14 @@
 }
 
 :root {
-  /* Replace these with brand colors */
-  --slide-primary: #4f46e5;
-  --slide-accent: #06b6d4;
-  --slide-bg: #f8fafc;
-  --slide-text: #0f172a;
-  --slide-muted: #64748b;
+  --slide-primary: #1c2541;
+  --slide-accent: #5c6b89;
+  --slide-bg: #fbfcfd;
+  --slide-text: #333333;
+  --slide-muted: #888888;
   --font-display-family: "Inter", system-ui, sans-serif;
   --font-body-family: "Inter", system-ui, sans-serif;
+  --font-mono-family: "DM Mono", ui-monospace, monospace;
   color-scheme: light;
 }
 
