@@ -96,6 +96,7 @@ export const servicesData = {
     5: { name: "Full Process Support", description: "Complete A-to-Z support: admission, CAQ, study permit, and planning — your entire Canadian immigration journey." },
     6: { name: "Visitor Visa", description: "Complete support for your Canadian visitor visa (TRV) application: document preparation, invitation letter guidance, and expert review before submitting to IRCC." },
     7: { name: "Post-Graduation Work Permit", description: "Complete support for your Post-Graduation Work Permit (PGWP) application: eligibility check, document preparation, and expert review before submitting to IRCC." },
+    8: { name: "Express Entry", description: "Complete support for your Express Entry profile: eligibility assessment, points optimization, document preparation, and expert guidance toward Canadian permanent residency." },
   },
   fr: {
     1: { name: "Appel d'orientation", description: "Un appel individuel d'une heure pour discuter de vos objectifs d'études au Canada, comprendre votre situation et tracer votre parcours d'immigration." },
@@ -105,6 +106,7 @@ export const servicesData = {
     5: { name: "Accompagnement toute la procédure", description: "Accompagnement complet de A à Z : admission, CAQ, permis d'études et planification — tout votre parcours d'immigration au Canada." },
     6: { name: "Visa Visiteur", description: "Accompagnement complet pour votre demande de visa visiteur canadien (VRT) : préparation des documents, aide à la lettre d'invitation et révision experte avant la soumission à IRCC." },
     7: { name: "Permis de travail post-diplôme", description: "Accompagnement complet pour votre demande de permis de travail post-diplôme (PTPD) : vérification d'admissibilité, préparation des documents et révision experte avant la soumission à IRCC." },
+    8: { name: "Entrée Express", description: "Accompagnement complet pour votre profil Entrée Express : évaluation de l'admissibilité, optimisation des points, préparation des documents et conseils experts vers la résidence permanente canadienne." },
   },
 } as const;
 

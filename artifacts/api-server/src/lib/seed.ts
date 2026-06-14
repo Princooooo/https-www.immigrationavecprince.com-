@@ -83,6 +83,16 @@ const CANONICAL_SERVICES: CanonicalService[] = [
     category: "work-permit",
     isActive: true,
   },
+  {
+    id: 8,
+    name: "Express Entry",
+    description:
+      "Complete support for your Express Entry profile: eligibility assessment, points optimization, document preparation, and expert guidance toward Canadian permanent residency.",
+    duration: 60,
+    price: "250000.00",
+    category: "express-entry",
+    isActive: true,
+  },
 ];
 
 /**
