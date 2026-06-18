@@ -309,18 +309,18 @@ export default function Book() {
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
                 <div>
                   <label className="block text-sm font-medium mb-1">{t.book.fullName}</label>
-                  <Input {...form.register("clientName")} placeholder="Jean Tremblay" />
+                  <Input {...form.register("clientName")} placeholder="Awa Diop" />
                   {form.formState.errors.clientName && <p className="text-sm text-destructive mt-1">{form.formState.errors.clientName.message}</p>}
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   <div>
                     <label className="block text-sm font-medium mb-1">{t.book.emailAddress}</label>
-                    <Input type="email" {...form.register("clientEmail")} placeholder="jean@exemple.com" />
+                    <Input type="email" {...form.register("clientEmail")} placeholder="awa.diop@exemple.com" />
                     {form.formState.errors.clientEmail && <p className="text-sm text-destructive mt-1">{form.formState.errors.clientEmail.message}</p>}
                   </div>
                   <div>
                     <label className="block text-sm font-medium mb-1">{t.book.phoneNumber}</label>
-                    <Input {...form.register("clientPhone")} placeholder="+1 (514) 000-0000" />
+                    <Input {...form.register("clientPhone")} placeholder="+221 77 123 45 67" />
                     {form.formState.errors.clientPhone && <p className="text-sm text-destructive mt-1">{form.formState.errors.clientPhone.message}</p>}
                   </div>
                 </div>
