@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useListServices, useCreateAppointment, useCreateCheckoutSession } from "@workspace/api-client-react";
+import { useListServices, useCreateAppointment, useCreateCheckoutSession, useListAvailability } from "@workspace/api-client-react";
 import { useSearch } from "wouter";
 import { format, isWeekend, isBefore, startOfToday } from "date-fns";
 import { fr as frLocale, enUS } from "date-fns/locale";
@@ -14,8 +14,7 @@ import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
 import { Check, ChevronRight, Clock, ArrowLeft, CreditCard, Lock, Smartphone } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
-import { formatFcfa } from "@/lib/utils";
-import { servicesData } from "@/i18n/translations";
+import { formatFcfa, localizedService } from "@/lib/utils";
 import type { PaymentMethod } from "@/lib/payment";
 
 // Availability in Senegal time (GMT): weekdays from 19:00 to midnight,
@@ -48,7 +47,14 @@ export default function Book() {
   const createCheckoutSession = useCreateCheckoutSession();
   const { toast } = useToast();
 
-  const svcTranslations = servicesData[language] as Record<number, { name: string; description: string }>;
+  // Fetch slots already taken for the chosen date so we don't offer them.
+  // Only the orientation call (id 1) is scheduled, so we only query when a date is set.
+  const dateKey = selectedDate ? format(selectedDate, "yyyy-MM-dd") : undefined;
+  const { data: availability } = useListAvailability(
+    { date: dateKey ?? "" },
+    { query: { enabled: !!dateKey, queryKey: ["availability", dateKey] } },
+  );
+  const takenSlots = availability?.takenSlots ?? [];
 
   const clientSchema = z.object({
     clientName: z.string().min(1, t.book.validationName),
@@ -63,8 +69,7 @@ export default function Book() {
   });
 
   const selectedService = services?.find(s => s.id === selectedServiceId);
-  const selectedServiceTranslated = selectedService ? (svcTranslations[selectedService.id] ?? null) : null;
-  const selectedServiceName = selectedServiceTranslated?.name ?? selectedService?.name ?? "";
+  const selectedServiceName = selectedService ? localizedService(selectedService, language).name : "";
 
   // Only the orientation call (id 1) is scheduled at a specific date/time.
   // All other services skip the date & time step.
@@ -181,7 +186,7 @@ export default function Book() {
               <h2 className="text-2xl font-serif font-bold mb-6">{t.book.selectService}</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {services?.map((service) => {
-                  const tr = svcTranslations[service.id];
+                  const tr = localizedService(service, language);
                   return (
                     <Card
                       key={service.id}
@@ -242,16 +247,20 @@ export default function Book() {
                     <>
                       <p className="text-xs text-muted-foreground mb-3">{t.book.timezoneNote}</p>
                       <div className="grid grid-cols-2 gap-3">
-                        {getTimeSlotsForDate(selectedDate).map((time) => (
-                          <Button
-                            key={time}
-                            variant={selectedTime === time ? "default" : "outline"}
-                            className={`justify-start ${selectedTime === time ? 'border-primary' : ''}`}
-                            onClick={() => setSelectedTime(time)}
-                          >
-                            <Clock size={16} className="mr-2" /> {time}
-                          </Button>
-                        ))}
+                        {getTimeSlotsForDate(selectedDate).map((time) => {
+                          const isTaken = takenSlots.includes(time);
+                          return (
+                            <Button
+                              key={time}
+                              variant={selectedTime === time ? "default" : "outline"}
+                              disabled={isTaken}
+                              className={`justify-start ${selectedTime === time ? 'border-primary' : ''} ${isTaken ? 'line-through opacity-50' : ''}`}
+                              onClick={() => setSelectedTime(time)}
+                            >
+                              <Clock size={16} className="mr-2" /> {time}
+                            </Button>
+                          );
+                        })}
                       </div>
                     </>
                   ) : (

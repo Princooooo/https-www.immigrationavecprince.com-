@@ -10,6 +10,10 @@ export interface Service {
   id: number;
   name: string;
   description: string;
+  /** @nullable */
+  nameFr?: string | null;
+  /** @nullable */
+  descriptionFr?: string | null;
   /** Duration in minutes */
   duration: number;
   price: number;

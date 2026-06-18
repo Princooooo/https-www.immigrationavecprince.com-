@@ -24,6 +24,7 @@ import type {
   Appointment,
   AppointmentInput,
   AppointmentUpdate,
+  Availability,
   CheckoutSessionInput,
   CheckoutSessionResult,
   ConfirmCheckoutInput,
@@ -33,7 +34,10 @@ import type {
   Faq,
   HealthStatus,
   ListAppointmentsParams,
+  ListAvailabilityParams,
   Service,
+  ServiceInput,
+  ServiceUpdate,
   Testimonial
 } from './api.schemas';
 
@@ -434,6 +438,90 @@ export const useCreateAppointment = <TError = ErrorType<void>,
       > => {
       return useMutation(getCreateAppointmentMutationOptions(options));
     }
+
+export const getListAvailabilityUrl = (params: ListAvailabilityParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/appointments/availability?${stringifiedParams}` : `/api/appointments/availability`
+}
+
+/**
+ * @summary List taken time slots for a date (public)
+ */
+export const listAvailability = async (params: ListAvailabilityParams, options?: RequestInit): Promise<Availability> => {
+
+  return customFetch<Availability>(getListAvailabilityUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAvailabilityQueryKey = (params?: ListAvailabilityParams,) => {
+    return [
+    `/api/appointments/availability`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListAvailabilityQueryOptions = <TData = Awaited<ReturnType<typeof listAvailability>>, TError = ErrorType<unknown>>(params: ListAvailabilityParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAvailability>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAvailabilityQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAvailability>>> = ({ signal }) => listAvailability(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAvailability>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListAvailabilityQueryResult = NonNullable<Awaited<ReturnType<typeof listAvailability>>>
+export type ListAvailabilityQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List taken time slots for a date (public)
+ */
+
+export function useListAvailability<TData = Awaited<ReturnType<typeof listAvailability>>, TError = ErrorType<unknown>>(
+ params: ListAvailabilityParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAvailability>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListAvailabilityQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
 
 export const getGetAppointmentUrl = (id: number,) => {
 
@@ -1019,6 +1107,226 @@ export const useConfirmCheckout = <TError = ErrorType<void>,
         TContext
       > => {
       return useMutation(getConfirmCheckoutMutationOptions(options));
+    }
+
+export const getListAdminServicesUrl = () => {
+
+
+
+
+  return `/api/admin/services`
+}
+
+/**
+ * @summary List all services including inactive (admin)
+ */
+export const listAdminServices = async ( options?: RequestInit): Promise<Service[]> => {
+
+  return customFetch<Service[]>(getListAdminServicesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAdminServicesQueryKey = () => {
+    return [
+    `/api/admin/services`
+    ] as const;
+    }
+
+
+export const getListAdminServicesQueryOptions = <TData = Awaited<ReturnType<typeof listAdminServices>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdminServices>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAdminServicesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAdminServices>>> = ({ signal }) => listAdminServices({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAdminServices>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListAdminServicesQueryResult = NonNullable<Awaited<ReturnType<typeof listAdminServices>>>
+export type ListAdminServicesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List all services including inactive (admin)
+ */
+
+export function useListAdminServices<TData = Awaited<ReturnType<typeof listAdminServices>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdminServices>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListAdminServicesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getCreateServiceUrl = () => {
+
+
+
+
+  return `/api/admin/services`
+}
+
+/**
+ * @summary Create a service (admin)
+ */
+export const createService = async (serviceInput: ServiceInput, options?: RequestInit): Promise<Service> => {
+
+  return customFetch<Service>(getCreateServiceUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      serviceInput,)
+  }
+);}
+
+
+
+
+export const getCreateServiceMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createService>>, TError,{data: BodyType<ServiceInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createService>>, TError,{data: BodyType<ServiceInput>}, TContext> => {
+
+const mutationKey = ['createService'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createService>>, {data: BodyType<ServiceInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createService(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateServiceMutationResult = NonNullable<Awaited<ReturnType<typeof createService>>>
+    export type CreateServiceMutationBody = BodyType<ServiceInput>
+    export type CreateServiceMutationError = ErrorType<void>
+
+    /**
+ * @summary Create a service (admin)
+ */
+export const useCreateService = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createService>>, TError,{data: BodyType<ServiceInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createService>>,
+        TError,
+        {data: BodyType<ServiceInput>},
+        TContext
+      > => {
+      return useMutation(getCreateServiceMutationOptions(options));
+    }
+
+export const getUpdateServiceUrl = (id: number,) => {
+
+
+
+
+  return `/api/admin/services/${id}`
+}
+
+/**
+ * @summary Update a service (admin)
+ */
+export const updateService = async (id: number,
+    serviceUpdate: ServiceUpdate, options?: RequestInit): Promise<Service> => {
+
+  return customFetch<Service>(getUpdateServiceUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      serviceUpdate,)
+  }
+);}
+
+
+
+
+export const getUpdateServiceMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateService>>, TError,{id: number;data: BodyType<ServiceUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateService>>, TError,{id: number;data: BodyType<ServiceUpdate>}, TContext> => {
+
+const mutationKey = ['updateService'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateService>>, {id: number;data: BodyType<ServiceUpdate>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateService(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateServiceMutationResult = NonNullable<Awaited<ReturnType<typeof updateService>>>
+    export type UpdateServiceMutationBody = BodyType<ServiceUpdate>
+    export type UpdateServiceMutationError = ErrorType<void>
+
+    /**
+ * @summary Update a service (admin)
+ */
+export const useUpdateService = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateService>>, TError,{id: number;data: BodyType<ServiceUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateService>>,
+        TError,
+        {id: number;data: BodyType<ServiceUpdate>},
+        TContext
+      > => {
+      return useMutation(getUpdateServiceMutationOptions(options));
     }
 
 export const getGetAdminStatsUrl = () => {

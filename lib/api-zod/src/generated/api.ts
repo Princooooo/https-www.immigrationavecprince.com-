@@ -23,6 +23,8 @@ export const ListServicesResponseItem = zod.object({
   "id": zod.number(),
   "name": zod.string(),
   "description": zod.string(),
+  "nameFr": zod.string().nullish(),
+  "descriptionFr": zod.string().nullish(),
   "duration": zod.number().describe('Duration in minutes'),
   "price": zod.number(),
   "category": zod.string(),
@@ -43,6 +45,8 @@ export const GetServiceResponse = zod.object({
   "id": zod.number(),
   "name": zod.string(),
   "description": zod.string(),
+  "nameFr": zod.string().nullish(),
+  "descriptionFr": zod.string().nullish(),
   "duration": zod.number().describe('Duration in minutes'),
   "price": zod.number(),
   "category": zod.string(),
@@ -90,6 +94,19 @@ export const CreateAppointmentBody = zod.object({
   "timeSlot": zod.string().optional(),
   "notes": zod.string().optional(),
   "paymentMethod": zod.enum(['stripe', 'wave']).optional()
+})
+
+
+/**
+ * @summary List taken time slots for a date (public)
+ */
+export const ListAvailabilityQueryParams = zod.object({
+  "date": zod.coerce.string()
+})
+
+export const ListAvailabilityResponse = zod.object({
+  "date": zod.string(),
+  "takenSlots": zod.array(zod.string())
 })
 
 
@@ -220,6 +237,71 @@ export const ConfirmCheckoutBody = zod.object({
 
 export const ConfirmCheckoutResponse = zod.object({
   "paid": zod.boolean()
+})
+
+
+/**
+ * @summary List all services including inactive (admin)
+ */
+export const ListAdminServicesResponseItem = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "description": zod.string(),
+  "nameFr": zod.string().nullish(),
+  "descriptionFr": zod.string().nullish(),
+  "duration": zod.number().describe('Duration in minutes'),
+  "price": zod.number(),
+  "category": zod.string(),
+  "isActive": zod.boolean(),
+  "createdAt": zod.string().optional()
+})
+export const ListAdminServicesResponse = zod.array(ListAdminServicesResponseItem)
+
+
+/**
+ * @summary Create a service (admin)
+ */
+export const CreateServiceBody = zod.object({
+  "name": zod.string(),
+  "description": zod.string(),
+  "nameFr": zod.string().nullish(),
+  "descriptionFr": zod.string().nullish(),
+  "duration": zod.number(),
+  "price": zod.number(),
+  "category": zod.string(),
+  "isActive": zod.boolean().optional()
+})
+
+
+/**
+ * @summary Update a service (admin)
+ */
+export const UpdateServiceParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateServiceBody = zod.object({
+  "name": zod.string().optional(),
+  "description": zod.string().optional(),
+  "nameFr": zod.string().nullish(),
+  "descriptionFr": zod.string().nullish(),
+  "duration": zod.number().optional(),
+  "price": zod.number().optional(),
+  "category": zod.string().optional(),
+  "isActive": zod.boolean().optional()
+})
+
+export const UpdateServiceResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "description": zod.string(),
+  "nameFr": zod.string().nullish(),
+  "descriptionFr": zod.string().nullish(),
+  "duration": zod.number().describe('Duration in minutes'),
+  "price": zod.number(),
+  "category": zod.string(),
+  "isActive": zod.boolean(),
+  "createdAt": zod.string().optional()
 })
 
 

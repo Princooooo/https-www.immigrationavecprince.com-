@@ -17,6 +17,9 @@ export const appointmentsTable = pgTable("appointments", {
   // Set the moment a confirmation email is dispatched, used as an atomic guard so
   // exactly one confirmation (with PDF) is ever sent per appointment.
   confirmationEmailSentAt: timestamp("confirmation_email_sent_at", { withTimezone: true }),
+  // Set the moment the 24h-before reminder email is dispatched, used as an atomic
+  // guard so exactly one reminder is ever sent per appointment.
+  reminderSentAt: timestamp("reminder_sent_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -24,6 +27,7 @@ export const insertAppointmentSchema = createInsertSchema(appointmentsTable).omi
   id: true,
   createdAt: true,
   confirmationEmailSentAt: true,
+  reminderSentAt: true,
 });
 export type InsertAppointment = z.infer<typeof insertAppointmentSchema>;
 export type Appointment = typeof appointmentsTable.$inferSelect;

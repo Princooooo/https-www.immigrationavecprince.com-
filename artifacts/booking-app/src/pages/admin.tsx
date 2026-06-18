@@ -1,5 +1,16 @@
 import { useState } from "react";
-import { useGetAdminStats, useListAppointments, useUpdateAppointment, getListAppointmentsQueryKey, getGetAdminStatsQueryKey } from "@workspace/api-client-react";
+import {
+  useGetAdminStats,
+  useListAppointments,
+  useUpdateAppointment,
+  getListAppointmentsQueryKey,
+  getGetAdminStatsQueryKey,
+  useListAdminServices,
+  useCreateService,
+  useUpdateService,
+  getListAdminServicesQueryKey,
+  getListServicesQueryKey,
+} from "@workspace/api-client-react";
 import { setAuthTokenGetter } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -7,13 +18,14 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { formatFcfa } from "@/lib/utils";
 import { format } from "date-fns";
-import { Users, Calendar as CalendarIcon, CheckCircle, DollarSign, Clock, Lock, LogOut } from "lucide-react";
+import { Users, Calendar as CalendarIcon, CheckCircle, DollarSign, Clock, Lock, LogOut, Plus, Pencil } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import type { AppointmentUpdateStatus } from "@workspace/api-client-react";
+import type { AppointmentUpdateStatus, Service } from "@workspace/api-client-react";
 import { useLanguage } from "@/i18n/LanguageContext";
 
 const TOKEN_KEY = "prince_admin_token";
@@ -194,6 +206,13 @@ function AdminDashboard({ token, onLogout }: { token: string; onLogout: () => vo
           </Card>
         </div>
 
+        <Tabs defaultValue="appointments" className="w-full">
+          <TabsList className="mb-6">
+            <TabsTrigger value="appointments">{t.admin.tabAppointments}</TabsTrigger>
+            <TabsTrigger value="services">{t.admin.tabServices}</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="appointments">
         {/* Appointments Table */}
         <Card>
           <CardHeader className="border-b pb-4">
@@ -287,8 +306,224 @@ function AdminDashboard({ token, onLogout }: { token: string; onLogout: () => vo
             </div>
           </CardContent>
         </Card>
+          </TabsContent>
+
+          <TabsContent value="services">
+            <ServicesManager />
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
+  );
+}
+
+type ServiceFormState = {
+  name: string;
+  nameFr: string;
+  description: string;
+  descriptionFr: string;
+  duration: string;
+  price: string;
+  category: string;
+  isActive: boolean;
+};
+
+const EMPTY_SERVICE_FORM: ServiceFormState = {
+  name: "",
+  nameFr: "",
+  description: "",
+  descriptionFr: "",
+  duration: "60",
+  price: "0",
+  category: "",
+  isActive: true,
+};
+
+function ServicesManager() {
+  const { t } = useLanguage();
+  const { data: services } = useListAdminServices();
+  const createService = useCreateService();
+  const updateService = useUpdateService();
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+
+  // null = no form open; 0 = creating new; >0 = editing that service id.
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [formState, setFormState] = useState<ServiceFormState>(EMPTY_SERVICE_FORM);
+
+  const openCreate = () => {
+    setFormState(EMPTY_SERVICE_FORM);
+    setEditingId(0);
+  };
+
+  const openEdit = (service: Service) => {
+    setFormState({
+      name: service.name,
+      nameFr: service.nameFr ?? "",
+      description: service.description,
+      descriptionFr: service.descriptionFr ?? "",
+      duration: String(service.duration),
+      price: String(service.price),
+      category: service.category,
+      isActive: service.isActive,
+    });
+    setEditingId(service.id);
+  };
+
+  const closeForm = () => setEditingId(null);
+
+  const invalidate = () => {
+    queryClient.invalidateQueries({ queryKey: getListAdminServicesQueryKey() });
+    queryClient.invalidateQueries({ queryKey: getListServicesQueryKey() });
+  };
+
+  const onSaved = () => {
+    toast({ title: t.admin.serviceSavedTitle, description: t.admin.serviceSavedDesc });
+    invalidate();
+    closeForm();
+  };
+
+  const onError = () => {
+    toast({ title: t.admin.serviceErrorTitle, description: t.admin.serviceErrorDesc, variant: "destructive" });
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const payload = {
+      name: formState.name,
+      description: formState.description,
+      nameFr: formState.nameFr.trim() === "" ? null : formState.nameFr,
+      descriptionFr: formState.descriptionFr.trim() === "" ? null : formState.descriptionFr,
+      duration: Number(formState.duration),
+      price: Number(formState.price),
+      category: formState.category,
+      isActive: formState.isActive,
+    };
+    if (editingId && editingId > 0) {
+      updateService.mutate({ id: editingId, data: payload }, { onSuccess: onSaved, onError });
+    } else {
+      createService.mutate({ data: payload }, { onSuccess: onSaved, onError });
+    }
+  };
+
+  const isSaving = createService.isPending || updateService.isPending;
+  const setField = <K extends keyof ServiceFormState>(key: K, value: ServiceFormState[K]) =>
+    setFormState((prev) => ({ ...prev, [key]: value }));
+
+  return (
+    <Card>
+      <CardHeader className="border-b pb-4">
+        <div className="flex items-center justify-between gap-4">
+          <CardTitle className="font-serif text-xl">{t.admin.servicesTitle}</CardTitle>
+          {editingId === null && (
+            <Button size="sm" onClick={openCreate} className="flex items-center gap-2">
+              <Plus size={16} /> {t.admin.addService}
+            </Button>
+          )}
+        </div>
+      </CardHeader>
+      <CardContent className="p-0">
+        {editingId !== null ? (
+          <form onSubmit={handleSubmit} className="p-6 space-y-5 max-w-2xl">
+            <h3 className="font-semibold text-lg">
+              {editingId > 0 ? t.admin.editService : t.admin.newService}
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium mb-1">{t.admin.fieldNameEn}</label>
+                <Input value={formState.name} onChange={(e) => setField("name", e.target.value)} required />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">{t.admin.fieldNameFr}</label>
+                <Input value={formState.nameFr} onChange={(e) => setField("nameFr", e.target.value)} />
+              </div>
+            </div>
+            <div>
+              <label className="block text-sm font-medium mb-1">{t.admin.fieldDescEn}</label>
+              <Textarea value={formState.description} onChange={(e) => setField("description", e.target.value)} required />
+            </div>
+            <div>
+              <label className="block text-sm font-medium mb-1">{t.admin.fieldDescFr}</label>
+              <Textarea value={formState.descriptionFr} onChange={(e) => setField("descriptionFr", e.target.value)} />
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label className="block text-sm font-medium mb-1">{t.admin.fieldDuration}</label>
+                <Input type="number" min="0" value={formState.duration} onChange={(e) => setField("duration", e.target.value)} required />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">{t.admin.fieldPrice}</label>
+                <Input type="number" min="0" value={formState.price} onChange={(e) => setField("price", e.target.value)} required />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">{t.admin.fieldCategory}</label>
+                <Input value={formState.category} onChange={(e) => setField("category", e.target.value)} required />
+              </div>
+            </div>
+            <label className="flex items-center gap-2 text-sm font-medium">
+              <input
+                type="checkbox"
+                checked={formState.isActive}
+                onChange={(e) => setField("isActive", e.target.checked)}
+                className="h-4 w-4 rounded border-gray-300"
+              />
+              {t.admin.fieldActive}
+            </label>
+            <div className="flex gap-3 pt-2">
+              <Button type="submit" disabled={isSaving}>
+                {isSaving ? t.admin.saving : t.admin.save}
+              </Button>
+              <Button type="button" variant="outline" onClick={closeForm} disabled={isSaving}>
+                {t.admin.cancel}
+              </Button>
+            </div>
+          </form>
+        ) : (
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="pl-6">{t.admin.service}</TableHead>
+                  <TableHead>{t.admin.fieldPrice}</TableHead>
+                  <TableHead>{t.admin.status}</TableHead>
+                  <TableHead className="text-right pr-6">{t.admin.action}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {services?.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={4} className="text-center py-10 text-muted-foreground">
+                      {t.admin.noServices}
+                    </TableCell>
+                  </TableRow>
+                ) : services?.map((service) => (
+                  <TableRow key={service.id}>
+                    <TableCell className="pl-6">
+                      <div className="font-medium text-foreground">{service.name}</div>
+                      {service.nameFr && <div className="text-xs text-muted-foreground">{service.nameFr}</div>}
+                      <div className="text-xs text-muted-foreground">{service.category}</div>
+                    </TableCell>
+                    <TableCell className="font-medium">{formatFcfa(service.price)}</TableCell>
+                    <TableCell>
+                      {service.isActive ? (
+                        <Badge variant="outline" className="bg-green-100 text-green-800 border-green-200">{t.admin.active}</Badge>
+                      ) : (
+                        <Badge variant="outline" className="bg-gray-100 text-gray-700 border-gray-200">{t.admin.inactive}</Badge>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-right pr-6">
+                      <Button size="sm" variant="outline" className="h-8 text-xs" onClick={() => openEdit(service)}>
+                        <Pencil size={14} className="mr-1.5" /> {t.admin.edit}
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        )}
+      </CardContent>
+    </Card>
   );
 }
 

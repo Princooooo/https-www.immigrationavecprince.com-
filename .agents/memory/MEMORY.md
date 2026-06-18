@@ -1,7 +1,9 @@
 - [i18n content overrides](i18n-content-overrides.md) — services/FAQs/testimonials render bilingual via id-keyed override map; DB base must stay English so EN visitors never see FR on a lookup miss.
 - [Currency FCFA storage](currency-fcfa-storage.md) — prices are canonical FCFA, shown as-is, converted to CAD only at Stripe checkout; never reintroduce a display-side ×440 multiplier.
-- [Prod data sync](prod-data-sync.md) — service catalogue is code-owned data seeded via idempotent upsert on API startup; edit CANONICAL_SERVICES in seed.ts so prod self-corrects on deploy.
+- [Prod data sync](prod-data-sync.md) — services are now admin-editable; seed is insert-if-missing only (never overwrites), so prod edits persist; reintroducing upsert clobbers admin changes.
 - [Scheduling invariant](scheduling-invariant.md) — only orientation call (service id 1) has a date/time; date+timeSlot nullable & both-or-neither, enforced server-side too.
+- [Reminder scheduler](reminder-scheduler.md) — in-process hourly sweep sends 24h reminders for tomorrow's (GMT) confirmed/paid orientation calls; send-once via atomic reminderSentAt claim.
+- [Double-booking](double-booking.md) — POST /appointments rejects 409 on taken date+timeSlot; public /appointments/availability?date= lists takenSlots; app-level check only (no DB unique index).
 - [Wave payment flow](wave-payment-flow.md) — Wave is a manual FCFA flow; fixed merchant link can't carry amount/appointmentId; admin confirms via "mark paid" → paymentStatus.
 - [Appointment route auth](appointment-route-auth.md) — list/patch/delete need requireAdminAuth; POST + GET-by-id stay public for booking/success; admin client auto-attaches bearer.
 - [Client email confirmations](email-confirmations.md) — Yahoo SMTP (app password, no connector), pdf-lib PDF; confirmation send-once via atomic confirmation_email_sent_at claim.

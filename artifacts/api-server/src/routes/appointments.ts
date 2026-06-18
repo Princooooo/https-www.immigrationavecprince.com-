@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { db, appointmentsTable, servicesTable } from "@workspace/db";
-import { eq, desc, and } from "drizzle-orm";
+import { eq, desc, and, ne, isNotNull } from "drizzle-orm";
 import {
   ListAppointmentsResponse,
   ListAppointmentsQueryParams,
@@ -11,6 +11,8 @@ import {
   UpdateAppointmentBody,
   UpdateAppointmentResponse,
   DeleteAppointmentParams,
+  ListAvailabilityQueryParams,
+  ListAvailabilityResponse,
 } from "@workspace/api-zod";
 import { requireAdminAuth } from "../middlewares/admin-auth";
 import {
@@ -115,6 +117,27 @@ router.post("/appointments", async (req, res): Promise<void> => {
       res.status(400).json({ error: scheduleError });
       return;
     }
+
+    // Prevent double-booking: a date+timeSlot is taken as soon as any
+    // non-cancelled appointment holds it. Checked server-side so two clients
+    // racing for the same slot (or a caller bypassing the UI) can't collide.
+    const clash = await db
+      .select({ id: appointmentsTable.id })
+      .from(appointmentsTable)
+      .where(
+        and(
+          eq(appointmentsTable.date, date!),
+          eq(appointmentsTable.timeSlot, timeSlot!),
+          ne(appointmentsTable.status, "cancelled"),
+        ),
+      )
+      .limit(1);
+    if (clash.length > 0) {
+      res.status(409).json({
+        error: "This time slot is no longer available. Please choose another time.",
+      });
+      return;
+    }
   }
 
   // Wave is a manual mobile-money flow: the client pays via the Wave link and
@@ -158,6 +181,35 @@ router.post("/appointments", async (req, res): Promise<void> => {
   }
 
   res.status(201).json(GetAppointmentResponse.parse(enriched));
+});
+
+// Public availability lookup for the booking UI: returns the slots already
+// taken on a given date so the client never offers a slot that would be
+// rejected. Exposes no PII — only the occupied "HH:00" strings. Registered
+// before "/appointments/:id" so "availability" isn't parsed as an id.
+router.get("/appointments/availability", async (req, res): Promise<void> => {
+  const query = ListAvailabilityQueryParams.safeParse(req.query);
+  if (!query.success) {
+    res.status(400).json({ error: query.error.message });
+    return;
+  }
+
+  const rows = await db
+    .select({ timeSlot: appointmentsTable.timeSlot })
+    .from(appointmentsTable)
+    .where(
+      and(
+        eq(appointmentsTable.date, query.data.date),
+        ne(appointmentsTable.status, "cancelled"),
+        isNotNull(appointmentsTable.timeSlot),
+      ),
+    );
+
+  const takenSlots = [
+    ...new Set(rows.map((r) => r.timeSlot).filter((s): s is string => Boolean(s))),
+  ];
+
+  res.json(ListAvailabilityResponse.parse({ date: query.data.date, takenSlots }));
 });
 
 router.get("/appointments/:id", async (req, res): Promise<void> => {

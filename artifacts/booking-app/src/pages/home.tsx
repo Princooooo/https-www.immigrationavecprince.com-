@@ -13,8 +13,8 @@ import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
 import { useLanguage } from "@/i18n/LanguageContext";
-import { faqsData, servicesData, testimonialsData } from "@/i18n/translations";
-import { formatFcfa } from "@/lib/utils";
+import { faqsData, testimonialsData } from "@/i18n/translations";
+import { formatFcfa, localizedService } from "@/lib/utils";
 
 export default function Home() {
   const { t, language } = useLanguage();
@@ -24,7 +24,6 @@ export default function Home() {
   const { toast } = useToast();
 
   const faqs = faqsData[language];
-  const svcTranslations = servicesData[language] as Record<number, { name: string; description: string }>;
   const testimonialTranslations = testimonialsData[language] as Record<number, { clientName: string; country: string; serviceUsed: string; comment: string }>;
 
   const contactSchema = z.object({
@@ -116,7 +115,7 @@ export default function Home() {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {featuredServices.map((service, index) => {
-              const translated = svcTranslations[service.id];
+              const translated = localizedService(service, language);
               return (
                 <motion.div
                   key={service.id}

@@ -6,13 +6,11 @@ import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLanguage } from "@/i18n/LanguageContext";
-import { servicesData } from "@/i18n/translations";
-import { formatFcfa } from "@/lib/utils";
+import { formatFcfa, localizedService } from "@/lib/utils";
 
 export default function Services() {
   const { t, language } = useLanguage();
   const { data: services, isLoading } = useListServices();
-  const svcTranslations = servicesData[language] as Record<number, { name: string; description: string }>;
 
   return (
     <div className="py-20 md:py-28">
@@ -37,7 +35,7 @@ export default function Services() {
               </Card>
             ))
           ) : services?.map((service, index) => {
-            const translated = svcTranslations[service.id];
+            const translated = localizedService(service, language);
             return (
               <motion.div
                 key={service.id}

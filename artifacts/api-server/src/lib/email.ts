@@ -362,6 +362,76 @@ export async function sendConfirmationEmail(data: AppointmentEmailData): Promise
   }
 }
 
+/**
+ * Sends a one-off reminder ~24h before a scheduled appointment (orientation
+ * calls). Idempotent and crash-safe via an atomic claim on `reminderSentAt`:
+ * exactly one reminder is ever sent per appointment, even if the sweep runs
+ * concurrently or repeatedly. On send failure the claim is rolled back so a
+ * later sweep can retry. Never throws (safe for fire-and-forget callers).
+ */
+export async function sendReminderEmail(data: AppointmentEmailData): Promise<void> {
+  try {
+    if (!isEmailConfigured()) {
+      logger.warn({ appointmentId: data.id }, "Email not configured; skipping reminder");
+      return;
+    }
+
+    // Atomic claim: only the sweep that flips the timestamp from NULL proceeds.
+    const claimed = await db
+      .update(appointmentsTable)
+      .set({ reminderSentAt: new Date() })
+      .where(
+        and(
+          eq(appointmentsTable.id, data.id),
+          isNull(appointmentsTable.reminderSentAt),
+        ),
+      )
+      .returning({ id: appointmentsTable.id });
+
+    if (claimed.length === 0) {
+      logger.info({ appointmentId: data.id }, "Reminder already sent; skipping");
+      return;
+    }
+
+    try {
+      await sendReminderEmailInner(data);
+    } catch (err) {
+      await db
+        .update(appointmentsTable)
+        .set({ reminderSentAt: null })
+        .where(eq(appointmentsTable.id, data.id))
+        .catch((rollbackErr) =>
+          logger.error(
+            { err: rollbackErr, appointmentId: data.id },
+            "Failed to roll back reminder claim; future retries are suppressed",
+          ),
+        );
+      logger.error({ err, appointmentId: data.id }, "Failed to send reminder email");
+    }
+  } catch (err) {
+    logger.error({ err, appointmentId: data.id }, "Reminder email handler crashed");
+  }
+}
+
+async function sendReminderEmailInner(data: AppointmentEmailData): Promise<void> {
+  const schedule = scheduleLine(data);
+  const bodyFr = `
+    <p style="font-size:16px">Bonjour ${data.clientName},</p>
+    <p style="font-size:15px;line-height:1.5">Petit rappel : votre rendez-vous avec ${BUSINESS_NAME} a lieu <b>demain</b>. ⏰</p>
+    ${detailsTable(data)}
+    <p style="font-size:15px;line-height:1.5">Merci de vous rendre disponible à l'heure prévue. Si vous devez modifier ou annuler, répondez simplement à ce courriel.</p>`;
+  const bodyEn = `
+    <p>Hello ${data.clientName},</p>
+    <p>A quick reminder: your appointment is <b>tomorrow</b>${schedule ? ` (${schedule})` : ""}.</p>
+    <p>Please be available at the scheduled time. To reschedule or cancel, just reply to this email.</p>`;
+
+  await sendMail({
+    to: data.clientEmail,
+    subject: "Rappel : votre rendez-vous est demain / Reminder: your appointment is tomorrow",
+    html: emailShell(bodyFr, bodyEn),
+  });
+}
+
 async function sendConfirmationEmailInner(data: AppointmentEmailData): Promise<void> {
   const pdf = await buildConfirmationPdf(data);
   const schedule = scheduleLine(data);

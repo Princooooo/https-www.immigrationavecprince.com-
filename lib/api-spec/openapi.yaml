@@ -117,6 +117,25 @@ paths:
         "400":
           description: Invalid input
 
+  /appointments/availability:
+    get:
+      operationId: listAvailability
+      tags: [appointments]
+      summary: List taken time slots for a date (public)
+      parameters:
+        - name: date
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Taken slots for the date
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Availability"
+
   /appointments/{id}:
     get:
       operationId: getAppointment
@@ -273,6 +292,67 @@ paths:
         "404":
           description: Appointment not found
 
+  /admin/services:
+    get:
+      operationId: listAdminServices
+      tags: [admin]
+      summary: List all services including inactive (admin)
+      responses:
+        "200":
+          description: List of services
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Service"
+    post:
+      operationId: createService
+      tags: [admin]
+      summary: Create a service (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ServiceInput"
+      responses:
+        "201":
+          description: Service created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Service"
+        "400":
+          description: Invalid input
+
+  /admin/services/{id}:
+    patch:
+      operationId: updateService
+      tags: [admin]
+      summary: Update a service (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ServiceUpdate"
+      responses:
+        "200":
+          description: Updated service
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Service"
+        "404":
+          description: Not found
+
   /admin/stats:
     get:
       operationId: getAdminStats
@@ -305,6 +385,10 @@ components:
           type: string
         description:
           type: string
+        nameFr:
+          type: ["string", "null"]
+        descriptionFr:
+          type: ["string", "null"]
         duration:
           type: integer
           description: Duration in minutes
@@ -350,6 +434,58 @@ components:
           type: ["string", "null"]
         createdAt:
           type: string
+
+    Availability:
+      type: object
+      required: [date, takenSlots]
+      properties:
+        date:
+          type: string
+        takenSlots:
+          type: array
+          items:
+            type: string
+
+    ServiceInput:
+      type: object
+      required: [name, description, duration, price, category]
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        nameFr:
+          type: ["string", "null"]
+        descriptionFr:
+          type: ["string", "null"]
+        duration:
+          type: integer
+        price:
+          type: number
+        category:
+          type: string
+        isActive:
+          type: boolean
+
+    ServiceUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        nameFr:
+          type: ["string", "null"]
+        descriptionFr:
+          type: ["string", "null"]
+        duration:
+          type: integer
+        price:
+          type: number
+        category:
+          type: string
+        isActive:
+          type: boolean
 
     AppointmentInput:
       type: object

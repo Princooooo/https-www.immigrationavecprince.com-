@@ -1,6 +1,7 @@
 import app from "./app";
 import { logger } from "./lib/logger";
 import { seedServices } from "./lib/seed";
+import { startReminderScheduler } from "./lib/reminders";
 
 const rawPort = process.env["PORT"];
 
@@ -37,6 +38,9 @@ async function start(): Promise<void> {
     }
 
     logger.info({ port }, "Server listening");
+
+    // Start the 24h-before reminder sweep once the server is up.
+    startReminderScheduler();
   });
 }
 

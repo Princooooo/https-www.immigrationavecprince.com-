@@ -13,6 +13,10 @@ export interface Service {
   id: number;
   name: string;
   description: string;
+  /** @nullable */
+  nameFr?: string | null;
+  /** @nullable */
+  descriptionFr?: string | null;
   /** Duration in minutes */
   duration: number;
   price: number;
@@ -53,6 +57,37 @@ export interface Appointment {
   /** @nullable */
   paymentMethod?: string | null;
   createdAt: string;
+}
+
+export interface Availability {
+  date: string;
+  takenSlots: string[];
+}
+
+export interface ServiceInput {
+  name: string;
+  description: string;
+  /** @nullable */
+  nameFr?: string | null;
+  /** @nullable */
+  descriptionFr?: string | null;
+  duration: number;
+  price: number;
+  category: string;
+  isActive?: boolean;
+}
+
+export interface ServiceUpdate {
+  name?: string;
+  description?: string;
+  /** @nullable */
+  nameFr?: string | null;
+  /** @nullable */
+  descriptionFr?: string | null;
+  duration?: number;
+  price?: number;
+  category?: string;
+  isActive?: boolean;
 }
 
 export type AppointmentInputPaymentMethod = typeof AppointmentInputPaymentMethod[keyof typeof AppointmentInputPaymentMethod];
@@ -160,5 +195,9 @@ export interface AdminStats {
 export type ListAppointmentsParams = {
 status?: string;
 serviceId?: number;
+};
+
+export type ListAvailabilityParams = {
+date: string;
 };
 
